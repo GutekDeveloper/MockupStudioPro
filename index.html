@@ -1,891 +1,373 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111827">
-    <link rel="icon" type="image/png" href="favicon_mockup.png">
-    <link rel="shortcut icon" type="image/png" href="favicon_mockup.png">
-    <title>Mockup Studio Pro — Gutek Developer</title>
-    <script>
-        (function loadHtmlToImage() {
-            const sources = [
-                'https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.13/html-to-image.min.js',
-                'https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.min.js'
-            ];
-            let index = 0;
-            function loadNext() {
-                if (index >= sources.length) {
-                    window.__htmlToImageLoadFailed = true;
-                    return;
-                }
-                const script = document.createElement('script');
-                script.src = sources[index++];
-                script.crossOrigin = 'anonymous';
-                script.referrerPolicy = 'no-referrer';
-                script.onload = () => { window.__htmlToImageLoadFailed = false; };
-                script.onerror = loadNext;
-                document.head.appendChild(script);
-            }
-            loadNext();
-        })();
-    </script>
-    <style>
-        :root {
-            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
-            --panel-bg: rgba(255, 255, 255, 0.05);
-            --panel-border: rgba(255, 255, 255, 0.12);
-            --accent-color: #818cf8;
-            --accent-hover: #6366f1;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --radius-xl: 24px;
-            --radius-lg: 16px;
-            --font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        [hidden] { display: none !important; }
-        body {
-            font-family: var(--font-family); background: var(--bg-gradient); color: var(--text-main);
-            min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden;
-        }
-        header {
-            padding: 18px 32px; display: flex; justify-content: space-between; align-items: center; gap: 18px;
-            border-bottom: 1px solid var(--panel-border); backdrop-filter: blur(10px);
-            background: rgba(15, 23, 42, 0.72); position: sticky; top: 0; z-index: 100;
-        }
-        .logo { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .brand-logo { display: block; width: 42px; height: 42px; object-fit: contain; flex: 0 0 auto; }
-        .logo-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
-        .logo-name {
-            font-size: 1.18rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2;
-            background: linear-gradient(to right, #a5b4fc, #e9a8ff); -webkit-background-clip: text;
-            background-clip: text; -webkit-text-fill-color: transparent;
-        }
-        .logo-description { color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); font-size: 0.69rem; line-height: 1.4; font-weight: 400; max-width: 760px; }
-        .header-hint { font-size: 0.82rem; color: var(--text-muted); text-align: right; flex: 0 0 auto; }
-        .header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex: 0 0 auto; }
-        .projects-link {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            min-height: 42px; padding: 10px 14px; flex: 0 0 auto; white-space: nowrap;
-            border: 1px solid rgba(165, 180, 252, 0.3); border-radius: 12px;
-            color: #eef2ff; text-decoration: none; font-size: 0.78rem; font-weight: 750;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.22));
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 20px rgba(0,0,0,0.14);
-            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-        }
-        .projects-link svg { width: 17px; height: 17px; flex: 0 0 auto; color: #c7d2fe; }
-        .projects-link:hover { transform: translateY(-1px); border-color: rgba(165,180,252,0.6); background: linear-gradient(135deg, rgba(99,102,241,0.38), rgba(139,92,246,0.32)); }
-        .projects-link:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 3px; }
-        kbd { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; font: inherit; }
-        main {
-            flex: 1; display: grid; grid-template-columns: minmax(390px, 520px) minmax(0, 1fr);
-            align-items: start; gap: 26px; padding: 28px 32px 36px; max-width: 1660px; margin: 0 auto; width: 100%;
-        }
-        .control-panel {
-            background: var(--panel-bg); border: 1px solid var(--panel-border); border-radius: var(--radius-xl);
-            padding: 24px; backdrop-filter: blur(16px); display: flex; flex-direction: column;
-            gap: 25px; height: fit-content; min-width: 0;
-        }
-        .panel-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-        .panel-section-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.085em; color: #a5b4fc; font-weight: 800; margin-bottom: 1px; }
-        .section-hint { color: var(--text-muted); font-size: 0.76rem; line-height: 1.5; }
-        .form-group { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-        label { font-size: 0.82rem; font-weight: 500; color: var(--text-main); }
-        input[type="text"], input[type="number"], textarea, select {
-            width: 100%; min-width: 0; background: rgba(0, 0, 0, 0.24); border: 1px solid var(--panel-border);
-            border-radius: 10px; padding: 11px 12px; color: var(--text-main); font-family: inherit; font-size: 0.85rem;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease; outline: none;
-        }
-        select { cursor: pointer; }
-        select option { background: #17172d; color: #f8fafc; }
-        input[type="text"]:focus, input[type="number"]:focus, textarea:focus, select:focus { border-color: var(--accent-color); box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2); }
-        textarea { resize: vertical; min-height: 68px; line-height: 1.45; }
-        .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .three-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-        .color-pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .color-input-wrapper {
-            display: flex; align-items: center; gap: 8px; min-width: 0; background: rgba(0, 0, 0, 0.22);
-            border: 1px solid var(--panel-border); border-radius: 10px; padding: 7px 9px;
-        }
-        input[type="color"] { -webkit-appearance: none; appearance: none; border: none; width: 28px; height: 28px; border-radius: 7px; cursor: pointer; background: transparent; flex: 0 0 auto; }
-        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; }
-        .color-value { color: var(--text-muted); font-size: 0.73rem; overflow: hidden; text-overflow: ellipsis; }
-        .drop-zone {
-            border: 2px dashed var(--panel-border); border-radius: var(--radius-lg); padding: 21px 14px;
-            text-align: center; background: rgba(0, 0, 0, 0.15); cursor: pointer;
-            transition: border-color 0.2s ease, background 0.2s ease; position: relative;
-        }
-        .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent-color); background: rgba(99, 102, 241, 0.08); }
-        .drop-zone input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-        .drop-zone-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.55; pointer-events: none; }
-        .drop-zone-text strong { color: #c4b5fd; }
-        .gallery-status-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--text-muted); font-size: 0.76rem; }
-        .btn-primary, .btn-secondary {
-            border-radius: 11px; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center;
-            justify-content: center; gap: 9px; transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
-        }
-        .btn-primary { width: 100%; background: linear-gradient(110deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 15px 16px; font-size: 0.92rem; font-weight: 700; box-shadow: 0 5px 18px rgba(99, 102, 241, 0.32); }
-        .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 7px 22px rgba(99,102,241,0.42); }
-        .btn-primary:disabled { cursor: wait; opacity: 0.7; }
-        .btn-secondary { border: 1px solid var(--panel-border); padding: 7px 10px; color: var(--text-main); background: rgba(255,255,255,0.06); font-size: 0.75rem; }
-        .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.28); }
-        .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
-        .range-group { display: flex; flex-direction: column; gap: 6px; }
-        .range-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .range-value { color: #c4b5fd; font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-        input[type="range"] { width: 100%; accent-color: #818cf8; cursor: pointer; }
-        input[type="range"]:disabled { opacity: 0.35; cursor: not-allowed; }
-        .check-row { display: flex; align-items: center; gap: 9px; font-size: 0.82rem; color: var(--text-main); cursor: pointer; }
-        .check-row input { width: 16px; height: 16px; accent-color: #818cf8; }
-        .output-size { border: 1px solid rgba(165,180,252,0.2); background: rgba(99,102,241,0.09); color: #c7d2fe; padding: 10px 12px; border-radius: 10px; font-size: 0.78rem; line-height: 1.5; }
-        .preview-area {
-            display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 0; min-height: 420px;
-            gap: 10px; padding: 0 0 12px; position: sticky; top: 96px; height: calc(100vh - 110px); align-self: start; z-index: 5;
-        }
-        .preview-hint { text-align: center; color: var(--text-muted); font-size: 0.75rem; line-height: 1.45; max-width: 540px; flex: 0 0 auto; }
-        .export-canvas-target {
-            max-width: 100%; --composition-scale: 0.9; --canvas-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); --bg-blur: 0px;
-            width: 427.5px; height: 760px; flex: 0 0 auto; background: var(--canvas-bg);
-            border-radius: calc(28px * var(--composition-scale)); padding: calc(28px * var(--composition-scale)) calc(30px * var(--composition-scale));
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(24px * var(--composition-scale));
-            position: relative; isolation: isolate; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.38);
-        }
-        .canvas-background-glow {
-            position: absolute; inset: 9%; z-index: 0; border-radius: 48%;
-            background: radial-gradient(ellipse at 30% 30%, #818cf8 0%, transparent 63%), radial-gradient(ellipse at 70% 65%, #c084fc 0%, transparent 65%);
-            filter: blur(0px); opacity: 0; pointer-events: none;
-        }
-        .canvas-text-header { text-align: center; width: 100%; max-width: 440px; z-index: 1; flex: 0 0 auto; overflow-wrap: anywhere; }
-        .canvas-title { font-size: calc(32px * var(--composition-scale)); font-weight: 800; line-height: 1.16; margin-bottom: calc(8px * var(--composition-scale)); color: #fff; }
-        .canvas-subtitle { font-size: calc(16px * var(--composition-scale)); color: #cbd5e1; font-weight: 400; line-height: 1.45; }
-        .phone-wrapper {
-            position: relative; display: flex; align-items: center; justify-content: center;
-            width: var(--phone-stage-width, 276px); height: var(--phone-stage-height, 560px); flex: 0 0 auto;
-            perspective: 1100px; perspective-origin: center center; z-index: 1;
-        }
-        .phone-mockup {
-            width: var(--phone-width, 276px); height: var(--phone-height, 560px); background: #000;
-            border-radius: calc(48px * var(--composition-scale));
-            box-shadow: 0 0 0 calc(12px * var(--composition-scale)) #1e293b, 0 0 0 calc(13px * var(--composition-scale)) rgba(255,255,255,0.16), 0 calc(30px * var(--composition-scale)) calc(60px * var(--composition-scale)) calc(-15px * var(--composition-scale)) rgba(0,0,0,0.72);
-            position: absolute; left: 50%; top: 50%;
-            transform: translate(-50%, -50%) rotateX(var(--phone-rotate-x, 0deg)) rotateY(var(--phone-rotate-y, 0deg)) rotateZ(var(--phone-rotate-z, 0deg));
-            transform-style: preserve-3d; transform-origin: center center; transition: transform 0.32s ease, box-shadow 0.25s ease;
-            overflow: hidden; border: calc(4px * var(--composition-scale)) solid #050505; backface-visibility: visible;
-        }
-        .phone-notch {
-            position: absolute; top: calc(12px * var(--composition-scale)); left: 50%; transform: translateX(-50%);
-            width: calc(90px * var(--composition-scale)); height: calc(25px * var(--composition-scale)); background: #000; border-radius: 20px; z-index: 10;
-            display: flex; align-items: center; justify-content: flex-end; padding-right: calc(8px * var(--composition-scale));
-        }
-        .phone-notch::before { content: ''; width: calc(10px * var(--composition-scale)); height: calc(10px * var(--composition-scale)); background: #090d16; border-radius: 50%; border: calc(2px * var(--composition-scale)) solid #1a1f2c; }
-        .phone-home-bar { position: absolute; bottom: calc(8px * var(--composition-scale)); left: 50%; transform: translateX(-50%); width: calc(120px * var(--composition-scale)); height: calc(4px * var(--composition-scale)); background: rgba(255,255,255,0.55); border-radius: 3px; z-index: 10; }
-        .carousel-viewport { width: 100%; height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-        .carousel-viewport::-webkit-scrollbar { display: none; }
-        .carousel-slide { flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: center; position: relative; background: #111827; display: flex; align-items: center; justify-content: center; }
-        .carousel-slide img { width: 100%; height: 100%; object-fit: cover; user-select: none; }
-        .empty-state { padding: calc(30px * var(--composition-scale)); text-align: center; color: #94a3b8; font-size: calc(13px * var(--composition-scale)); display: flex; flex-direction: column; align-items: center; gap: calc(12px * var(--composition-scale)); line-height: 1.45; }
-        .empty-state svg { width: calc(48px * var(--composition-scale)); height: calc(48px * var(--composition-scale)); }
-        .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); backdrop-filter: blur(8px); color: white; display: grid; place-items: center; cursor: pointer; z-index: 20; transition: background 0.2s ease; box-shadow: 0 8px 16px rgba(0,0,0,0.3); }
-        .nav-arrow:hover { background: rgba(255,255,255,0.3); }
-        .nav-arrow.prev { left: -54px; }
-        .nav-arrow.next { right: -54px; }
-        @media (min-width: 1280px) {
-            .control-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 15px; padding: 22px; }
-            .control-panel > .btn-primary { grid-column: 1 / -1; }
-        }
-        @media (max-width: 1120px) {
-            main { display: flex; flex-direction: column; gap: 15px; padding-top: 10px; }
-            .preview-area { order: -1; position: sticky; top: 96px; z-index: 80; width: 100%; height: auto; min-height: 0; padding: 8px 0 11px; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(16px); border-bottom: 1px solid var(--panel-border); border-radius: 0 0 14px 14px; box-shadow: 0 12px 25px rgba(0,0,0,0.14); }
-            .control-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; width: 100%; }
-            .control-panel > .btn-primary { grid-column: 1 / -1; }
-        }
-        @media (max-width: 640px) {
-            header { padding: 10px 14px; gap: 8px; }
-            .brand-logo { width: 35px; height: 35px; }
-            .logo { gap: 8px; }
-            .logo-name { font-size: 0.94rem; }
-            .header-hint { display: none; }
-            .header-actions { gap: 0; }
-            .projects-link { width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 11px; }
-            .projects-link span { display: none; }
-            .projects-link svg { width: 18px; height: 18px; }
-            .logo-description { font-size: 0.63rem; line-height: 1.35; max-width: calc(100vw - 145px); }
-            main { padding: 0 10px 24px; gap: 12px; }
-            .preview-area { top: 82px; margin: 0 -10px; width: calc(100% + 20px); padding: 6px 8px 9px; gap: 6px; }
-            .preview-hint { font-size: 0.66rem; max-width: 340px; }
-            .control-panel { display: flex; padding: 15px; gap: 17px; border-radius: 17px; }
-            .panel-section { gap: 9px; }
-            .panel-section-title { font-size: 0.74rem; }
-            .drop-zone { padding: 16px 12px; }
-            textarea { min-height: 58px; }
-            .nav-arrow { display: none; }
-            .output-size { font-size: 0.74rem; }
-        }
-        @media (max-width: 360px) {
-            .header-hint { display: none; }
-            .color-pickers, .two-columns { gap: 7px; }
-            .color-input-wrapper { padding: 6px; gap: 5px; }
-            input[type="color"] { width: 24px; height: 24px; }
-            .logo-name { font-size: 0.88rem; }
-            .logo-description { font-size: 0.6rem; max-width: calc(100vw - 135px); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>Mockup Studio Pro — generator grafik z telefonem, tabletem, laptopem i TV | Gutek Developer</title>
+<meta name="description" content="Darmowy generator mockupów online. Wgraj zrzuty ekranu i zrób grafikę promocyjną z telefonem, tabletem, laptopem, monitorem lub telewizorem. Gradienty, tekst, format Stories i post. Eksport PNG.">
+<meta name="keywords" content="generator mockupów, mockup telefonu, mockup laptopa, mockup tabletu, mockup TV, grafika promocyjna aplikacji, zrzuty ekranu aplikacji, Gutek Developer">
+<meta name="author" content="Gutek Developer">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<!-- Po wdrożeniu odkomentuj i wpisz swój adres: <link rel="canonical" href="https://gutekdeveloper.github.io/TWOJ-PROJEKT/"> -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Mockup Studio Pro — generator mockupów urządzeń">
+<meta property="og:description" content="Zrzuty ekranu zamień w grafikę promocyjną: telefon, tablet, laptop, monitor, TV. Eksport PNG.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon_mockup.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Mockup Studio Pro","applicationCategory":"DesignApplication","operatingSystem":"Any (przeglądarka)","inLanguage":"pl","description":"Generator mockupów: telefon, tablet, laptop, monitor i TV ze zrzutami ekranu. Eksport do PNG.","offers":{"@type":"Offer","price":"0","priceCurrency":"PLN"},"author":{"@type":"Person","name":"Gutek Developer","url":"https://gutekdeveloper.github.io/"}}
+</script>
+<script>
+(function(){const s=['https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.13/html-to-image.min.js','https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.min.js'];let i=0;function n(){if(i>=s.length){window.__h2iFail=true;return}const e=document.createElement('script');e.src=s[i++];e.crossOrigin='anonymous';e.onerror=n;document.head.appendChild(e)}n()})();
+</script>
+<style>
+:root{--bg:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#311042 100%);--panel:rgba(255,255,255,.05);--line:rgba(255,255,255,.12);--ac:#818cf8;--tx:#f8fafc;--mut:#94a3b8;--font:Inter,'Segoe UI',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+header{padding:16px 32px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);backdrop-filter:blur(10px);background:rgba(15,23,42,.8);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:42px;height:42px;object-fit:contain;flex:0 0 auto}
+.logo-name{font-size:1.18rem;font-weight:800;letter-spacing:-.025em;background:linear-gradient(to right,#a5b4fc,#e9a8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.logo-desc{color:var(--mut);font-size:.69rem;line-height:1.4;max-width:760px}
+.projects-link{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:10px 14px;white-space:nowrap;border:1px solid rgba(165,180,252,.3);border-radius:12px;color:#eef2ff;text-decoration:none;font-size:.78rem;font-weight:700;background:rgba(99,102,241,.25)}
+.projects-link svg{width:17px;height:17px}
+.projects-link:hover{background:rgba(99,102,241,.4)}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #c4b5fd;outline-offset:2px}
+main{flex:1;display:grid;grid-template-columns:minmax(390px,520px) minmax(0,1fr);align-items:start;gap:26px;padding:26px 32px 36px;max-width:1660px;margin:0 auto;width:100%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px;backdrop-filter:blur(16px);display:flex;flex-direction:column;gap:24px;min-width:0}
+.sec{display:flex;flex-direction:column;gap:11px;min-width:0}
+.sec h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:#a5b4fc;font-weight:800}
+.hint{color:var(--mut);font-size:.76rem;line-height:1.5}
+.fg{display:flex;flex-direction:column;gap:6px;min-width:0}
+label{font-size:.82rem;font-weight:500}
+input[type=text],input[type=number],textarea,select{width:100%;min-width:0;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--tx);font:inherit;font-size:.88rem;outline:none}
+select option{background:#17172d}
+input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(129,140,248,.2)}
+textarea{resize:vertical;min-height:60px;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cw{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:6px 10px 6px 6px;cursor:pointer;min-height:52px}
+.cw input{-webkit-appearance:none;appearance:none;border:0;width:40px;height:40px;border-radius:9px;cursor:pointer;background:none;padding:0;flex:0 0 auto}
+.cw input::-webkit-color-swatch-wrapper{padding:0}
+.cw input::-webkit-color-swatch{border:1px solid rgba(255,255,255,.3);border-radius:9px}
+.cw input::-moz-color-swatch{border:1px solid rgba(255,255,255,.3);border-radius:9px}
+.cw span{color:var(--mut);font-size:.78rem}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pre{aspect-ratio:1;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.18);cursor:pointer}
+.pre:hover,.pre.on{border-color:#fff}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:20px 14px;text-align:center;background:rgba(0,0,0,.15);cursor:pointer;position:relative}
+.drop:hover,.drop.over{border-color:var(--ac);background:rgba(99,102,241,.08)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop p{font-size:.82rem;color:var(--mut);line-height:1.55;pointer-events:none}
+.drop strong{color:#c4b5fd}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mut);font-size:.76rem}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.th{position:relative;width:54px;height:54px;border-radius:9px;overflow:hidden;border:2px solid var(--line);cursor:pointer}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th b{position:absolute;top:0;right:0;width:22px;height:22px;background:rgba(0,0,0,.7);color:#fff;font-size:14px;line-height:22px;text-align:center;border:0;cursor:pointer}
+.btn2{border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--tx);background:rgba(255,255,255,.06);font:inherit;font-size:.78rem;cursor:pointer}
+.btn2:hover:not(:disabled){background:rgba(255,255,255,.13)}
+.btn2:disabled{opacity:.4;cursor:not-allowed}
+.btn1{width:100%;background:linear-gradient(110deg,#6366f1,#8b5cf6);color:#fff;border:0;border-radius:12px;padding:16px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;box-shadow:0 5px 18px rgba(99,102,241,.35)}
+.btn1:disabled{opacity:.7;cursor:wait}
+.rg{display:flex;flex-direction:column;gap:6px}
+.rl{display:flex;justify-content:space-between}
+.rl span{color:#c4b5fd;font-size:.75rem}
+input[type=range]{width:100%;accent-color:#818cf8;height:28px}
+.ck{display:flex;align-items:center;gap:9px;cursor:pointer}
+.ck input{width:18px;height:18px;accent-color:#818cf8}
+.osz{border:1px solid rgba(165,180,252,.2);background:rgba(99,102,241,.09);color:#c7d2fe;padding:10px 12px;border-radius:10px;font-size:.78rem;line-height:1.5}
+.preview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:sticky;top:90px;height:calc(100vh - 110px);min-width:0;z-index:5}
+.pv{position:relative;flex:0 0 auto;border-radius:14px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,.45)}
+.cv{position:absolute;left:0;top:0;transform-origin:0 0;--u:1;--ts:1;display:flex;flex-direction:column;align-items:center;overflow:hidden;isolation:isolate;padding:calc(130px*var(--u)) calc(120px*var(--u));gap:calc(64px*var(--u));font-family:var(--font);color:#fff}
+.glow{position:absolute;inset:8%;z-index:0;border-radius:48%;opacity:0;pointer-events:none}
+.txt{position:relative;z-index:2;text-align:center;width:100%;flex:0 0 auto;overflow-wrap:anywhere}
+.t1{font-size:calc(var(--ts)*100px*var(--u));font-weight:800;line-height:1.1;letter-spacing:-.02em;margin-bottom:calc(20px*var(--u))}
+.t2{font-size:calc(var(--ts)*48px*var(--u));line-height:1.4;opacity:.85}
+.t1:empty,.t2:empty{display:none}
+.stage{position:relative;flex:1;min-height:0;width:100%;z-index:1}
+.scene{position:absolute;left:50%;top:50%;transform-origin:center;perspective:2200px}
+.dev{position:absolute;filter:drop-shadow(0 30px 38px rgba(0,0,0,.5))}
+.scr{position:absolute;overflow:hidden;background:linear-gradient(160deg,#1e293b,#0b1020);border:solid #111827;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:20px;text-align:center}
+.scr img{width:100%;height:100%;object-fit:cover;display:block}
+.dev .a,.dev .b{position:absolute;display:none}
+.phone .scr{inset:0;border-width:11px;border-radius:56px}
+.phone .scr::after{content:'';position:absolute;top:8px;left:50%;width:84px;height:24px;margin-left:-42px;background:#000;border-radius:14px}
+.tablet .scr{inset:0;border-width:18px;border-radius:38px}
+.laptop .scr{left:30px;top:0;width:740px;height:470px;border-width:12px 12px 14px;border-radius:20px 20px 4px 4px;border-color:#0b0f1a}
+.laptop .a{display:block;left:0;top:470px;width:800px;height:22px;border-radius:0 0 28px 28px;background:linear-gradient(#cbd5e1,#64748b)}
+.monitor .scr{left:0;top:0;width:860px;height:484px;border-width:12px 12px 22px;border-radius:16px;border-color:#0b0f1a}
+.monitor .a{display:block;left:370px;top:484px;width:120px;height:56px;background:linear-gradient(90deg,#64748b,#cbd5e1,#64748b)}
+.monitor .b{display:block;left:290px;top:540px;width:280px;height:14px;border-radius:8px;background:linear-gradient(#cbd5e1,#64748b)}
+.tv .scr{left:0;top:0;width:960px;height:540px;border-width:8px;border-radius:10px;border-color:#050505}
+.tv .a,.tv .b{display:block;top:540px;width:90px;height:30px;background:linear-gradient(#475569,#1e293b);clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
+.tv .a{left:140px}.tv .b{left:730px}
+@media(min-width:1280px){.panel{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}.panel>.btn1{grid-column:1/-1}}
+@media(max-width:1120px){main{display:flex;flex-direction:column;gap:14px;padding-top:10px}.preview{order:-1;top:84px;width:100%;height:auto;padding:8px 0 10px;background:rgba(15,23,42,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);z-index:80}.panel{display:grid;grid-template-columns:1fr 1fr;align-items:start;width:100%}.panel>.btn1{grid-column:1/-1}}
+@media(max-width:640px){header{padding:10px 14px}.brand-logo{width:35px;height:35px}.logo-name{font-size:.95rem}.projects-link span{display:none}.projects-link{width:40px;padding:0;justify-content:center}.logo-desc{font-size:.62rem;max-width:calc(100vw - 130px)}main{padding:0 10px 24px}.preview{top:70px;margin:0 -10px;width:calc(100% + 20px)}.panel{display:flex;padding:15px;gap:20px;border-radius:17px}.presets{grid-template-columns:repeat(5,1fr)}}
+</style>
 </head>
 <body>
-    <header>
-    <div class="logo">
-        <img class="brand-logo" src="gutekikon.png" alt="Logo Gutek Developer">
-        <div class="logo-copy">
-            <span class="logo-name">Mockup Studio Pro</span>
-            <p class="logo-description">Twórz grafiki promocyjne ze zrzutów ekranu. Dobieraj format, tło i perspektywę 3D telefonu, a gotowy projekt pobieraj jako PNG.</p>
-        </div>
+<header>
+  <div class="logo">
+    <img class="brand-logo" src="gutekikon.png" alt="Logo Gutek Developer" onerror="this.style.display='none'">
+    <div>
+      <h1 class="logo-name">Mockup Studio Pro</h1>
+      <p class="logo-desc">Generator grafik promocyjnych ze zrzutów ekranu: telefon, tablet, laptop, monitor i TV. Pobierz gotowy PNG.</p>
     </div>
-    <div class="header-actions">
-        <div class="header-hint">Wklej obraz przez <kbd>Ctrl+V</kbd></div>
-        <a class="projects-link" href="https://gutekdeveloper.github.io/" aria-label="Wszystkie projekty Gutek Developer" title="Wszystkie projekty Gutek Developer">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect>
-                <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect>
-                <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect>
-                <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect>
-            </svg>
-            <span>Wszystkie projekty</span>
-        </a>
-    </div>
+  </div>
+  <a class="projects-link" href="https://gutekdeveloper.github.io/" aria-label="Wszystkie projekty Gutek Developer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Wszystkie projekty</span>
+  </a>
 </header>
 
-    <main>
-        <section class="control-panel" aria-label="Ustawienia grafiki">
-            <div class="panel-section">
-                <div class="panel-section-title">1. Grafika i galeria</div>
-                <div class="drop-zone" id="dropZone">
-                    <input type="file" id="fileInput" multiple accept="image/*" aria-label="Wybierz zdjęcia">
-                    <div class="drop-zone-text"><strong>Kliknij, aby dodać zdjęcia</strong> lub przeciągnij pliki tutaj.<br>Możesz też wkleić obraz ze schowka.</div>
-                </div>
-                <div class="gallery-status-row">
-                    <span id="galleryStatus" aria-live="polite">Brak zdjęć w galerii</span>
-                    <button class="btn-secondary" id="clearGalleryBtn" type="button" disabled>Wyczyść</button>
-                </div>
-            </div>
+<main>
+<section class="panel" aria-label="Ustawienia grafiki">
+  <div class="sec">
+    <h2>1. Zdjęcia</h2>
+    <div class="drop" id="drop"><input type="file" id="file" multiple accept="image/*" aria-label="Wybierz zdjęcia"><p><strong>Dotknij, aby dodać zrzuty ekranu</strong> albo przeciągnij pliki.<br>Możesz też wkleić obraz (Ctrl+V).</p></div>
+    <div class="row"><span id="gstat" aria-live="polite">Brak zdjęć</span><button class="btn2" id="clear" type="button" disabled>Wyczyść</button></div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="hint">Zdjęcia trafiają do urządzeń po kolei. Gdy jest ich mniej niż ekranów, kolejność się powtarza. Dotknij miniatury, by ustawić ją jako pierwszą.</p>
+  </div>
 
-            <div class="panel-section">
-                <div class="panel-section-title">2. Tekst grafiki</div>
-                <div class="form-group">
-                    <label for="inputTitle">Tytuł nagłówka</label>
-                    <input type="text" id="inputTitle" value="Nowa wersja aplikacji" placeholder="Wprowadź tytuł..." maxlength="120">
-                </div>
-                <div class="form-group">
-                    <label for="inputSubtitle">Podtytuł / opis</label>
-                    <textarea id="inputSubtitle" rows="2" placeholder="Wprowadź krótki opis..." maxlength="260">Pobierz najnowszą aktualizację i sprawdź innowacyjne funkcje już dziś.</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="textColorPicker">Kolor tekstu</label>
-                    <div class="color-input-wrapper">
-                        <input type="color" id="textColorPicker" value="#ffffff" aria-label="Kolor tekstu">
-                        <span class="color-value" id="textColorValue">#ffffff</span>
-                    </div>
-                </div>
-            </div>
+  <div class="sec">
+    <h2>2. Urządzenia</h2>
+    <div class="fg"><label for="layout">Układ</label>
+      <select id="layout">
+        <option value="single">Jedno urządzenie</option>
+        <option value="duo">Dwa telefony</option>
+        <option value="trio">Trzy telefony</option>
+        <option value="laptopPhone">Laptop + telefon</option>
+        <option value="tvPhone">Telewizor + telefon</option>
+        <option value="family">Monitor + tablet + telefon</option>
+      </select></div>
+    <div class="fg" id="typeBox"><label for="devType">Rodzaj urządzenia</label>
+      <select id="devType"><option value="phone">Telefon</option><option value="tablet">Tablet</option><option value="laptop">Laptop</option><option value="monitor">Monitor komputerowy</option><option value="tv">Telewizor</option></select></div>
+    <div class="fg"><label for="pers">Perspektywa 3D</label>
+      <select id="pers"><option value="front">Na wprost</option><option value="left">Z lewej</option><option value="right">Z prawej</option><option value="dyn">Dynamiczna</option></select></div>
+    <div class="rg"><div class="rl"><label for="str">Siła perspektywy</label><span id="strV">100%</span></div><input type="range" id="str" min="0" max="150" value="100"></div>
+  </div>
 
-            <div class="panel-section">
-                <div class="panel-section-title">3. Format grafiki</div>
-                <div class="form-group">
-                    <label for="formatSelect">Proporcje i rozmiar eksportu</label>
-                    <select id="formatSelect">
-                        <option value="story">Relacja / Stories — 9:16</option>
-                        <option value="portrait">Post pionowy — 4:5</option>
-                        <option value="square">Kwadrat — 1:1</option>
-                        <option value="landscape">Poziomy — 16:9</option>
-                        <option value="classic">Portret — 3:4</option>
-                        <option value="custom">Własny rozmiar…</option>
-                    </select>
-                </div>
-                <div class="two-columns" id="customDimensions" hidden>
-                    <div class="form-group">
-                        <label for="customWidth">Szerokość (px)</label>
-                        <input type="number" id="customWidth" min="320" max="6000" step="10" value="1080" inputmode="numeric">
-                    </div>
-                    <div class="form-group">
-                        <label for="customHeight">Wysokość (px)</label>
-                        <input type="number" id="customHeight" min="320" max="6000" step="10" value="1920" inputmode="numeric">
-                    </div>
-                </div>
-                <div class="output-size" id="outputSize" aria-live="polite">PNG: 1080 × 1920 px<br>Proporcje: 9:16</div>
-                <p class="section-hint">Podgląd dopasowuje się do ekranu, ale pobrany PNG zachowuje wybrany rozmiar w pikselach.</p>
-            </div>
+  <div class="sec">
+    <h2>3. Tekst</h2>
+    <div class="fg"><label for="t1">Tytuł nad urządzeniami</label><input type="text" id="t1" value="Nowa wersja aplikacji" maxlength="120"></div>
+    <div class="fg"><label for="s1">Opis nad urządzeniami</label><textarea id="s1" maxlength="260">Pobierz najnowszą aktualizację i sprawdź nowe funkcje już dziś.</textarea></div>
+    <div class="fg"><label for="t2">Tytuł pod urządzeniami</label><input type="text" id="t2" placeholder="Zostaw puste, aby ukryć" maxlength="120"></div>
+    <div class="fg"><label for="s2">Opis pod urządzeniami</label><textarea id="s2" placeholder="Zostaw puste, aby ukryć" maxlength="260"></textarea></div>
+    <div class="fg"><label for="tc">Kolor tekstu</label><label class="cw"><input type="color" id="tc" value="#ffffff"><span id="tcV">#ffffff</span></label></div>
+    <div class="rg"><div class="rl"><label for="ts">Rozmiar tekstu</label><span id="tsV">100%</span></div><input type="range" id="ts" min="50" max="200" value="100"></div>
+  </div>
 
-            <div class="panel-section">
-                <div class="panel-section-title">4. Tło, gradient i blur</div>
-                <div class="form-group">
-                    <label for="bgMode">Rodzaj tła</label>
-                    <select id="bgMode">
-                        <option value="solid">Jednolity kolor</option>
-                        <option value="linear" selected>Gradient liniowy</option>
-                        <option value="radial">Gradient radialny</option>
-                    </select>
-                </div>
-                <div class="color-pickers">
-                    <div class="form-group">
-                        <label for="bgColorPicker">Kolor 1</label>
-                        <div class="color-input-wrapper"><input type="color" id="bgColorPicker" value="#1e293b" aria-label="Pierwszy kolor tła"><span class="color-value" id="bgColorValue">#1e293b</span></div>
-                    </div>
-                    <div class="form-group" id="secondColorGroup">
-                        <label for="bgColor2Picker">Kolor 2</label>
-                        <div class="color-input-wrapper"><input type="color" id="bgColor2Picker" value="#312e81" aria-label="Drugi kolor tła"><span class="color-value" id="bgColor2Value">#312e81</span></div>
-                    </div>
-                </div>
-                <div class="range-group" id="gradientAngleGroup">
-                    <div class="range-label"><label for="gradientAngle">Kąt gradientu</label><span class="range-value" id="gradientAngleValue">135°</span></div>
-                    <input type="range" id="gradientAngle" min="0" max="360" step="5" value="135">
-                </div>
-                <div class="range-group">
-                    <label class="check-row" for="blurEnabled"><input type="checkbox" id="blurEnabled"> Miękka, rozmyta poświata tła</label>
-                    <div class="range-label"><label for="blurAmount">Siła rozmycia</label><span class="range-value" id="blurAmountValue">18 px</span></div>
-                    <input type="range" id="blurAmount" min="0" max="48" step="1" value="18" disabled>
-                </div>
-            </div>
+  <div class="sec">
+    <h2>4. Format</h2>
+    <div class="fg"><label for="fmt">Proporcje i rozmiar PNG</label>
+      <select id="fmt"><option value="story">Stories — 9:16</option><option value="portrait">Post pionowy — 4:5</option><option value="square">Kwadrat — 1:1</option><option value="landscape">Poziomy — 16:9</option><option value="classic">Portret — 3:4</option><option value="custom">Własny rozmiar…</option></select></div>
+    <div class="two" id="cust" hidden>
+      <div class="fg"><label for="cw">Szerokość (px)</label><input type="number" id="cw" min="320" max="6000" step="10" value="1080" inputmode="numeric"></div>
+      <div class="fg"><label for="ch">Wysokość (px)</label><input type="number" id="ch" min="320" max="6000" step="10" value="1920" inputmode="numeric"></div>
+    </div>
+    <div class="osz" id="osz" aria-live="polite"></div>
+  </div>
 
-            <div class="panel-section">
-                <div class="panel-section-title">5. Ustawienie telefonu 3D</div>
-                <div class="form-group">
-                    <label for="phonePreset">Widok telefonu</label>
-                    <select id="phonePreset">
-                        <option value="auto" selected>Auto — dopasuj do formatu</option>
-                        <option value="front">Na wprost</option>
-                        <option value="left3d">Lekko z lewej (3D)</option>
-                        <option value="right3d">Lekko z prawej (3D)</option>
-                        <option value="sideleft">Mocny profil z lewej</option>
-                        <option value="sideright">Mocny profil z prawej</option>
-                        <option value="tilted">Pochylony, dynamiczny</option>
-                        <option value="landscape">Poziomo — obrócony bokiem</option>
-                        <option value="custom">Własne ustawienia</option>
-                    </select>
-                </div>
-                <div class="range-group">
-                    <div class="range-label"><label for="rotateY">Obrót 3D lewo / prawo</label><span class="range-value" id="rotateYValue">0°</span></div>
-                    <input type="range" id="rotateY" min="-80" max="80" step="1" value="0">
-                </div>
-                <div class="range-group">
-                    <div class="range-label"><label for="rotateX">Pochylenie przód / tył</label><span class="range-value" id="rotateXValue">0°</span></div>
-                    <input type="range" id="rotateX" min="-35" max="35" step="1" value="0">
-                </div>
-                <div class="range-group">
-                    <div class="range-label"><label for="rotateZ">Przechylenie ukośne</label><span class="range-value" id="rotateZValue">0°</span></div>
-                    <input type="range" id="rotateZ" min="-20" max="20" step="1" value="0">
-                </div>
-                <button class="btn-secondary" id="resetPhoneBtn" type="button">Przywróć automatyczne ustawienie</button>
-                <p class="section-hint">Wybierz gotowy widok albo dopracuj go suwakami. Ustawienia telefonu zostaną uwzględnione w PNG.</p>
-            </div>
+  <div class="sec">
+    <h2>5. Tło</h2>
+    <div class="presets" id="presets" role="group" aria-label="Gotowe gradienty"></div>
+    <div class="fg"><label for="bgm">Rodzaj tła</label>
+      <select id="bgm"><option value="solid">Jednolity kolor</option><option value="linear" selected>Gradient liniowy</option><option value="radial">Gradient radialny</option></select></div>
+    <div class="two">
+      <div class="fg"><label for="c1">Kolor 1</label><label class="cw"><input type="color" id="c1" value="#0f172a"><span id="c1V"></span></label></div>
+      <div class="fg" id="c2g"><label for="c2">Kolor 2</label><label class="cw"><input type="color" id="c2" value="#4338ca"><span id="c2V"></span></label></div>
+    </div>
+    <button class="btn2" id="swap" type="button">Zamień kolory miejscami</button>
+    <div class="rg" id="angG"><div class="rl"><label for="ang">Kąt gradientu</label><span id="angV">135°</span></div><input type="range" id="ang" min="0" max="360" step="5" value="135"></div>
+    <div class="rg">
+      <label class="ck"><input type="checkbox" id="blurOn"> Miękka, rozmyta poświata</label>
+      <div class="rl"><label for="blur">Siła rozmycia</label><span id="blurV">18 px</span></div>
+      <input type="range" id="blur" min="0" max="80" value="18" disabled>
+    </div>
+  </div>
 
-            <button class="btn-primary" id="exportBtn" type="button">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                Pobierz grafikę (PNG)
-            </button>
-        </section>
+  <button class="btn1" id="export" type="button">Pobierz grafikę (PNG)</button>
+</section>
 
-        <section class="preview-area" aria-label="Podgląd gotowej grafiki">
-            <div class="export-canvas-target" id="canvasTarget">
-                <div class="canvas-background-glow" id="canvasGlow" aria-hidden="true"></div>
-                <div class="canvas-text-header">
-                    <h1 class="canvas-title" id="displayTitle">Nowa wersja aplikacji</h1>
-                    <p class="canvas-subtitle" id="displaySubtitle">Pobierz najnowszą aktualizację i sprawdź innowacyjne funkcje już dziś.</p>
-                </div>
-                <div class="phone-wrapper" id="phoneWrapper">
-                    <button class="nav-arrow prev" id="prevBtn" type="button" aria-label="Poprzednie zdjęcie">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    </button>
-                    <div class="phone-mockup" id="phoneMockup">
-                        <div class="phone-notch"></div>
-                        <div class="phone-home-bar"></div>
-                        <div class="carousel-viewport" id="carouselViewport">
-                            <div class="carousel-slide">
-                                <div class="empty-state">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                                    Dodaj pierwsze zdjęcia z galerii lub wklej obraz ze schowka (Ctrl+V)
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="nav-arrow next" id="nextBtn" type="button" aria-label="Następne zdjęcie">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                    </button>
-                </div>
-            </div>
-            <p class="preview-hint">Wskazówka: możesz wkleić zrzut ekranu przez Ctrl+V, ustawić kadr i zapisać gotową kompozycję jako PNG.</p>
-        </section>
-    </main>
+<section class="preview" id="area" aria-label="Podgląd gotowej grafiki">
+  <div class="pv" id="pv">
+    <div class="cv" id="cv">
+      <div class="glow" id="glow"></div>
+      <div class="txt"><div class="t1" id="dT1"></div><div class="t2" id="dS1"></div></div>
+      <div class="stage" id="stage"><div class="scene" id="scene"></div></div>
+      <div class="txt"><div class="t1" id="dT2"></div><div class="t2" id="dS2"></div></div>
+    </div>
+  </div>
+  <p class="hint" style="text-align:center;max-width:520px">Podgląd jest pomniejszony. Pobrany PNG ma dokładnie wybrany rozmiar w pikselach.</p>
+</section>
+</main>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const $ = (id) => document.getElementById(id);
-            const brandLogo = document.querySelector('.brand-logo');
-            if (brandLogo) brandLogo.addEventListener('error', () => { brandLogo.style.display = 'none'; });
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const $=id=>document.getElementById(id);
+const FORMATS={story:[1080,1920],portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],classic:[1080,1440]};
+const SIZES={phone:[300,620],tablet:[540,720],laptop:[800,492],monitor:[860,554],tv:[960,570]};
+const SINGLE={phone:[460,720],tablet:[660,840],laptop:[980,640],monitor:[1020,680],tv:[1100,700]};
+// [typ, środek x, środek y, obrót Y, skala] w układzie o wymiarach w × h
+const LAYOUTS={
+  duo:{w:900,h:760,d:[['phone',290,380,14,1],['phone',610,380,-14,1]]},
+  trio:{w:1000,h:760,d:[['phone',200,400,16,.86],['phone',800,400,-16,.86],['phone',500,380,0,1]]},
+  laptopPhone:{w:1120,h:700,d:[['laptop',470,350,0,1],['phone',950,440,-6,.86]]},
+  tvPhone:{w:1180,h:720,d:[['tv',520,340,0,1],['phone',1020,450,-6,.82]]},
+  family:{w:1180,h:780,d:[['monitor',570,350,0,.92],['tablet',170,500,10,.62],['phone',1030,510,-10,.72]]}
+};
+const PERS={front:[0,0,0],left:[-18,0,0],right:[18,0,0],dyn:[-14,8,-6]};
+// kolor 1, kolor 2, kąt, kolor tekstu
+const PRESETS=[['#0f172a','#4338ca',135,'#fff'],['#1e1b4b','#be185d',150,'#fff'],['#022c22','#0d9488',160,'#fff'],['#f97316','#db2777',135,'#fff'],['#0ea5e9','#6366f1',135,'#fff'],['#18181b','#52525b',160,'#fff'],['#fde68a','#fda4af',135,'#1f2937'],['#e0e7ff','#f5d0fe',135,'#1f2937'],['#064e3b','#facc15',120,'#fff'],['#f8fafc','#cbd5e1',160,'#0f172a']];
+const imgs=[];let W=1080,H=1920,box=[1,1],pickedPreset=-1;
+const cv=$('cv'),pv=$('pv'),stage=$('stage'),scene=$('scene'),area=$('area');
+const val=id=>$(id).value;
 
-            const inputTitle = $('inputTitle');
-            const inputSubtitle = $('inputSubtitle');
-            const displayTitle = $('displayTitle');
-            const displaySubtitle = $('displaySubtitle');
-            const textColorPicker = $('textColorPicker');
-            const textColorValue = $('textColorValue');
-            const bgColorPicker = $('bgColorPicker');
-            const bgColor2Picker = $('bgColor2Picker');
-            const bgColorValue = $('bgColorValue');
-            const bgColor2Value = $('bgColor2Value');
-            const bgMode = $('bgMode');
-            const gradientAngle = $('gradientAngle');
-            const gradientAngleValue = $('gradientAngleValue');
-            const gradientAngleGroup = $('gradientAngleGroup');
-            const secondColorGroup = $('secondColorGroup');
-            const blurEnabled = $('blurEnabled');
-            const blurAmount = $('blurAmount');
-            const blurAmountValue = $('blurAmountValue');
-            const canvasGlow = $('canvasGlow');
-            const canvasTarget = $('canvasTarget');
-            const previewArea = document.querySelector('.preview-area');
-            const phoneWrapper = $('phoneWrapper');
-            const fileInput = $('fileInput');
-            const dropZone = $('dropZone');
-            const carouselViewport = $('carouselViewport');
-            const prevBtn = $('prevBtn');
-            const nextBtn = $('nextBtn');
-            const exportBtn = $('exportBtn');
-            const galleryStatus = $('galleryStatus');
-            const clearGalleryBtn = $('clearGalleryBtn');
-            const formatSelect = $('formatSelect');
-            const customDimensions = $('customDimensions');
-            const customWidth = $('customWidth');
-            const customHeight = $('customHeight');
-            const outputSize = $('outputSize');
-            const phonePreset = $('phonePreset');
-            const rotateX = $('rotateX');
-            const rotateY = $('rotateY');
-            const rotateZ = $('rotateZ');
+function dims(){
+  if(val('fmt')!=='custom')return FORMATS[val('fmt')];
+  const w=parseInt(val('cw'),10),h=parseInt(val('ch'),10);
+  return(w>=320&&w<=6000&&h>=320&&h<=6000)?[w,h]:null;
+}
+const gcd=(a,b)=>b?gcd(b,a%b):a;
 
-            const formatPresets = {
-                story: { width: 1080, height: 1920 },
-                portrait: { width: 1080, height: 1350 },
-                square: { width: 1080, height: 1080 },
-                landscape: { width: 1920, height: 1080 },
-                classic: { width: 1080, height: 1440 }
-            };
-            const phonePresets = {
-                front: { x: 0, y: 0, z: 0, landscape: false },
-                left3d: { x: 3, y: -22, z: -4, landscape: false },
-                right3d: { x: 3, y: 22, z: 4, landscape: false },
-                sideleft: { x: 0, y: -68, z: -2, landscape: false },
-                sideright: { x: 0, y: 68, z: 2, landscape: false },
-                tilted: { x: 11, y: -18, z: -10, landscape: false },
-                landscape: { x: 0, y: 0, z: 0, landscape: true }
-            };
+function mk(type,src){
+  const [w,h]=SIZES[type],el=document.createElement('div');
+  el.className='dev '+type;el.style.width=w+'px';el.style.height=h+'px';
+  const s=document.createElement('div');s.className='scr';
+  if(src){const i=document.createElement('img');i.src=src;i.alt='';i.draggable=false;s.appendChild(i)}else s.textContent='Twój ekran';
+  el.append(s,Object.assign(document.createElement('div'),{className:'a'}),Object.assign(document.createElement('div'),{className:'b'}));
+  return el;
+}
 
-            let imageCount = 0;
-            const imageUrls = [];
-            let selectedWidth = 1080;
-            let selectedHeight = 1920;
-            let phoneBaseAngle = 0;
-            let phoneIsLandscape = false;
-            let activePhonePreset = 'front';
+function build(){
+  const P=PERS[val('pers')],k=val('str')/100;let devs;
+  if(val('layout')==='single'){const t=val('devType'),[w,h]=SINGLE[t];box=[w,h];devs=[[t,w/2,h/2,0,1]]}
+  else{const o=LAYOUTS[val('layout')];box=[o.w,o.h];devs=o.d}
+  scene.innerHTML='';scene.style.width=box[0]+'px';scene.style.height=box[1]+'px';
+  devs.forEach(([t,x,y,r,s],i)=>{
+    const el=mk(t,imgs.length?imgs[i%imgs.length]:null),[w,h]=SIZES[t];
+    el.style.left=(x-w/2)+'px';el.style.top=(y-h/2)+'px';
+    el.style.transform=`scale(${s}) rotateX(${P[1]*k}deg) rotateY(${r+P[0]*k}deg) rotateZ(${P[2]*k}deg)`;
+    scene.appendChild(el);
+  });
+}
+function fitScene(){
+  const sc=Math.min(stage.clientWidth/box[0],stage.clientHeight/box[1],1.6)||.1;
+  scene.style.transform=`translate(-50%,-50%) scale(${sc})`;
+}
+function fitPreview(){
+  const aw=area.clientWidth-8,m=innerWidth<=640,t=innerWidth<=1120;
+  const hl=m?Math.min(innerHeight*.4,420):t?innerHeight*.5:innerHeight-170;
+  const k=Math.max(.05,Math.min(aw/W,hl/H));
+  cv.style.transform=`scale(${k})`;pv.style.width=W*k+'px';pv.style.height=H*k+'px';
+}
+function bg(){
+  const a=val('c1'),b=val('c2'),m=val('bgm'),g=+val('ang');
+  const back=m==='solid'?a:m==='radial'?`radial-gradient(circle at 24% 18%,${a} 0%,${b} 100%)`:`linear-gradient(${g}deg,${a} 0%,${b} 100%)`;
+  cv.style.background=back;
+  const gl=$('glow'),on=$('blurOn').checked&&+val('blur')>0;
+  gl.style.background=`radial-gradient(ellipse at 26% 28%,${a} 0%,transparent 65%),radial-gradient(ellipse at 72% 72%,${b} 0%,transparent 68%)`;
+  gl.style.filter=`blur(${val('blur')}px)`;gl.style.opacity=on?.75:0;
+  $('c2g').hidden=m==='solid';$('angG').hidden=m!=='linear';
+  $('c1V').textContent=a;$('c2V').textContent=b;$('angV').textContent=g+'°';
+  $('blur').disabled=!$('blurOn').checked;$('blurV').textContent=val('blur')+' px';
+}
+function texts(){
+  [['dT1','t1'],['dS1','s1'],['dT2','t2'],['dS2','s2']].forEach(([d,i])=>{$(d).textContent=val(i).trim();$(d).style.color=val('tc')});
+  $('tcV').textContent=val('tc');$('tsV').textContent=val('ts')+'%';$('strV').textContent=val('str')+'%';
+  cv.style.setProperty('--ts',val('ts')/100);
+  document.querySelectorAll('.txt').forEach(t=>t.hidden=![...t.children].some(c=>c.textContent));
+}
+function render(){
+  $('typeBox').hidden=val('layout')!=='single';$('cust').hidden=val('fmt')!=='custom';
+  const d=dims();
+  if(!d){$('osz').textContent='Wpisz szerokość i wysokość z zakresu 320–6000 px.';return}
+  [W,H]=d;const g=gcd(W,H);
+  $('osz').innerHTML=`PNG: <strong>${W} × ${H} px</strong><br>Proporcje: ${W/g}:${H/g}`;
+  cv.style.width=W+'px';cv.style.height=H+'px';cv.style.setProperty('--u',Math.min(W,H)/1080);
+  bg();texts();build();fitScene();fitPreview();
+}
 
-            updateGalleryStatus();
-            renderBackground();
-            updateCanvasLayout();
-            applyPhonePreset('auto');
+// galeria
+function gallery(){
+  $('gstat').textContent=imgs.length?`Zdjęcia: ${imgs.length}`:'Brak zdjęć';$('clear').disabled=!imgs.length;
+  const t=$('thumbs');t.innerHTML='';
+  imgs.forEach((u,i)=>{
+    const d=document.createElement('div');d.className='th';d.title='Ustaw jako pierwsze';
+    d.innerHTML=`<img src="${u}" alt="Miniatura ${i+1}">`;
+    d.onclick=()=>{imgs.unshift(imgs.splice(i,1)[0]);gallery();render()};
+    const x=document.createElement('b');x.textContent='×';x.setAttribute('role','button');x.setAttribute('aria-label','Usuń zdjęcie');
+    x.onclick=e=>{e.stopPropagation();URL.revokeObjectURL(imgs[i]);imgs.splice(i,1);gallery();render()};
+    d.appendChild(x);t.appendChild(d);
+  });
+}
+function add(files){
+  const f=[...(files||[])].filter(x=>x.type&&x.type.startsWith('image/'));if(!f.length)return;
+  f.forEach(x=>imgs.push(URL.createObjectURL(x)));gallery();render();
+}
+$('file').onchange=e=>{add(e.target.files);e.target.value=''};
+$('clear').onclick=()=>{imgs.forEach(u=>URL.revokeObjectURL(u));imgs.length=0;gallery();render()};
+const dz=$('drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
+dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');add(e.dataTransfer&&e.dataTransfer.files)};
+addEventListener('paste',e=>{
+  const it=(e.clipboardData&&e.clipboardData.items)||[],f=[];
+  for(const i of it)if(i.type&&i.type.startsWith('image/')){const x=i.getAsFile();if(x)f.push(x)}
+  if(f.length){e.preventDefault();add(f)}
+});
 
-            inputTitle.addEventListener('input', () => { displayTitle.textContent = inputTitle.value || ' '; });
-            inputSubtitle.addEventListener('input', () => { displaySubtitle.textContent = inputSubtitle.value || ' '; });
+// gotowe gradienty
+PRESETS.forEach((p,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='pre';b.setAttribute('aria-label','Gradient '+(i+1));
+  b.style.background=`linear-gradient(135deg,${p[0]},${p[1]})`;
+  b.onclick=()=>{
+    $('c1').value=p[0];$('c2').value=p[1];$('ang').value=p[2];$('bgm').value='linear';$('tc').value=p[3]==='#fff'?'#ffffff':p[3];
+    document.querySelectorAll('.pre').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();
+  };
+  $('presets').appendChild(b);
+});
+$('swap').onclick=()=>{const a=val('c1');$('c1').value=val('c2');$('c2').value=a;render()};
 
-            textColorPicker.addEventListener('input', () => {
-                displayTitle.style.color = textColorPicker.value;
-                displaySubtitle.style.color = textColorPicker.value;
-                textColorValue.textContent = textColorPicker.value;
-            });
+['layout','devType','pers','str','t1','s1','t2','s2','tc','ts','fmt','cw','ch','bgm','c1','c2','ang','blurOn','blur'].forEach(id=>{
+  $(id).addEventListener('input',render);$(id).addEventListener('change',render);
+});
+['c1','c2','bgm','ang'].forEach(id=>$(id).addEventListener('input',()=>document.querySelectorAll('.pre').forEach(x=>x.classList.remove('on'))));
+addEventListener('resize',fitPreview);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+gallery();render();
 
-            function getSelectedDimensions() {
-                if (formatSelect.value !== 'custom') return formatPresets[formatSelect.value] || formatPresets.story;
-                const width = Number.parseInt(customWidth.value, 10);
-                const height = Number.parseInt(customHeight.value, 10);
-                if (!Number.isFinite(width) || !Number.isFinite(height)) return null;
-                if (width < 320 || width > 6000 || height < 320 || height > 6000) return null;
-                return { width, height };
-            }
-
-            function formatRatioText(width, height) {
-                const gcd = (a, b) => b ? gcd(b, a % b) : a;
-                const divisor = gcd(width, height) || 1;
-                return `${width / divisor}:${height / divisor}`;
-            }
-
-            function updateFormat() {
-                const isCustom = formatSelect.value === 'custom';
-                customDimensions.hidden = !isCustom;
-                const dimensions = getSelectedDimensions();
-                if (!dimensions) {
-                    outputSize.innerHTML = 'Wpisz szerokość i wysokość z zakresu 320–6000 px.';
-                    return;
-                }
-                selectedWidth = dimensions.width;
-                selectedHeight = dimensions.height;
-                outputSize.innerHTML = `PNG: <strong>${selectedWidth} × ${selectedHeight} px</strong><br>Proporcje: ${formatRatioText(selectedWidth, selectedHeight)}`;
-                if (phonePreset.value === 'auto') applyPhonePreset('auto', false);
-                updateCanvasLayout();
-            }
-
-            formatSelect.addEventListener('change', updateFormat);
-            [customWidth, customHeight].forEach(input => {
-                input.addEventListener('input', () => {
-                    if (formatSelect.value !== 'custom') formatSelect.value = 'custom';
-                    updateFormat();
-                });
-                input.addEventListener('change', () => {
-                    if (input.value !== '') {
-                        input.value = String(Math.min(6000, Math.max(320, Number.parseInt(input.value, 10) || 1080)));
-                    }
-                    updateFormat();
-                });
-            });
-
-            function renderBackground() {
-                const color1 = bgColorPicker.value;
-                const color2 = bgColor2Picker.value;
-                const angle = Number(gradientAngle.value);
-                let background;
-                if (bgMode.value === 'solid') {
-                    background = color1;
-                } else if (bgMode.value === 'radial') {
-                    background = `radial-gradient(circle at 24% 18%, ${color1} 0%, ${color2} 100%)`;
-                } else {
-                    background = `linear-gradient(${angle}deg, ${color1} 0%, ${color2} 100%)`;
-                }
-                canvasTarget.style.setProperty('--canvas-bg', background);
-                canvasTarget.style.background = background;
-                canvasGlow.style.background = `radial-gradient(ellipse at 26% 28%, ${color1} 0%, transparent 65%), radial-gradient(ellipse at 72% 72%, ${color2} 0%, transparent 68%)`;
-                const glowOn = blurEnabled.checked && Number(blurAmount.value) > 0;
-                canvasGlow.style.filter = `blur(${Number(blurAmount.value)}px)`;
-                canvasGlow.style.opacity = glowOn ? '0.72' : '0';
-                secondColorGroup.hidden = bgMode.value === 'solid';
-                gradientAngleGroup.hidden = bgMode.value !== 'linear';
-                gradientAngleValue.textContent = `${angle}°`;
-                bgColorValue.textContent = color1;
-                bgColor2Value.textContent = color2;
-                blurAmount.disabled = !blurEnabled.checked;
-                blurAmountValue.textContent = `${blurAmount.value} px`;
-            }
-
-            [bgColorPicker, bgColor2Picker, bgMode, gradientAngle, blurEnabled, blurAmount].forEach(control => {
-                control.addEventListener('input', renderBackground);
-                control.addEventListener('change', renderBackground);
-            });
-
-            function updateCanvasLayout() {
-                const dimensions = getSelectedDimensions();
-                if (!dimensions) return;
-                selectedWidth = dimensions.width;
-                selectedHeight = dimensions.height;
-                const ratio = selectedWidth / selectedHeight;
-                const viewportWidth = window.innerWidth;
-                const viewportHeight = window.innerHeight;
-                const isMobile = viewportWidth <= 640;
-                const isTablet = viewportWidth <= 1120;
-                const areaWidth = previewArea ? previewArea.clientWidth : viewportWidth - 48;
-                const maxWidth = Math.max(150, Math.min(600, areaWidth - (isMobile ? 12 : 38)));
-                const heightLimit = isMobile
-                    ? Math.min(380, viewportHeight * 0.36)
-                    : isTablet
-                        ? Math.min(560, viewportHeight * 0.55)
-                        : Math.min(780, viewportHeight - 160);
-                const maxHeight = Math.max(150, heightLimit);
-                const previewWidth = Math.max(120, Math.min(maxWidth, maxHeight * ratio));
-                const previewHeight = previewWidth / ratio;
-                let scale;
-                if (ratio >= 1.4 && phoneIsLandscape) {
-                    scale = Math.min(previewWidth / 700, previewHeight / 470, 1);
-                } else {
-                    scale = Math.min(previewWidth / 480, previewHeight / 820, 1);
-                }
-                scale = Math.max(0.18, scale);
-                canvasTarget.style.width = `${previewWidth}px`;
-                canvasTarget.style.height = `${previewHeight}px`;
-                canvasTarget.style.setProperty('--composition-scale', String(scale));
-                const phoneWidth = 310 * scale;
-                const phoneHeight = 630 * scale;
-                const stageWidth = phoneIsLandscape ? phoneHeight : phoneWidth;
-                const stageHeight = phoneIsLandscape ? phoneWidth : phoneHeight;
-                phoneWrapper.style.setProperty('--phone-width', `${phoneWidth}px`);
-                phoneWrapper.style.setProperty('--phone-height', `${phoneHeight}px`);
-                phoneWrapper.style.setProperty('--phone-stage-width', `${stageWidth}px`);
-                phoneWrapper.style.setProperty('--phone-stage-height', `${stageHeight}px`);
-            }
-
-            function updatePhoneTransform() {
-                const x = Number(rotateX.value);
-                const y = Number(rotateY.value);
-                const z = Number(rotateZ.value);
-                phoneWrapper.style.setProperty('--phone-rotate-x', `${x}deg`);
-                phoneWrapper.style.setProperty('--phone-rotate-y', `${y}deg`);
-                phoneWrapper.style.setProperty('--phone-rotate-z', `${phoneBaseAngle + z}deg`);
-                $('rotateXValue').textContent = `${x}°`;
-                $('rotateYValue').textContent = `${y}°`;
-                $('rotateZValue').textContent = `${z}°`;
-                updateCanvasLayout();
-            }
-
-            function applyPhonePreset(presetName, updateSelect = true) {
-                if (updateSelect) phonePreset.value = presetName;
-                let preset;
-                if (presetName === 'auto') {
-                    const dimensions = getSelectedDimensions() || { width: 1080, height: 1920 };
-                    preset = (dimensions.width / dimensions.height >= 1.4)
-                        ? { ...phonePresets.landscape }
-                        : { ...phonePresets.front };
-                } else if (presetName === 'custom') {
-                    updatePhoneTransform();
-                    return;
-                } else {
-                    preset = { ...(phonePresets[presetName] || phonePresets.front) };
-                }
-                activePhonePreset = presetName;
-                phoneIsLandscape = Boolean(preset.landscape);
-                phoneBaseAngle = phoneIsLandscape ? 90 : 0;
-                rotateX.value = String(preset.x);
-                rotateY.value = String(preset.y);
-                rotateZ.value = String(preset.z);
-                updatePhoneTransform();
-            }
-
-            phonePreset.addEventListener('change', () => applyPhonePreset(phonePreset.value));
-            [rotateX, rotateY, rotateZ].forEach(input => {
-                input.addEventListener('input', () => {
-                    if (phonePreset.value !== 'custom') phonePreset.value = 'custom';
-                    updatePhoneTransform();
-                });
-            });
-            $('resetPhoneBtn').addEventListener('click', () => applyPhonePreset('auto'));
-            window.addEventListener('resize', updateCanvasLayout);
-
-            function updateGalleryStatus() {
-                if (imageCount === 0) galleryStatus.textContent = 'Brak zdjęć w galerii';
-                else if (imageCount === 1) galleryStatus.textContent = '1 zdjęcie w galerii';
-                else galleryStatus.textContent = `${imageCount} zdjęć w galerii`;
-                clearGalleryBtn.disabled = imageCount === 0;
-            }
-
-            function showEmptyGallery() {
-                carouselViewport.innerHTML = `
-                    <div class="carousel-slide">
-                        <div class="empty-state">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                                <polyline points="21 15 16 10 5 21"></polyline>
-                            </svg>
-                            Dodaj pierwsze zdjęcia z galerii lub wklej obraz ze schowka (Ctrl+V)
-                        </div>
-                    </div>`;
-            }
-
-            function addImagesToCarousel(files) {
-                const imageFiles = Array.from(files || []).filter(file => file.type && file.type.startsWith('image/'));
-                if (imageFiles.length === 0) return;
-                if (imageCount === 0) carouselViewport.innerHTML = '';
-                imageFiles.forEach(file => {
-                    const imageUrl = URL.createObjectURL(file);
-                    imageUrls.push(imageUrl);
-                    const slide = document.createElement('div');
-                    slide.className = 'carousel-slide';
-                    const img = document.createElement('img');
-                    img.src = imageUrl;
-                    img.alt = file.name ? `Podgląd: ${file.name}` : 'Podgląd dodanego zdjęcia';
-                    img.draggable = false;
-                    slide.appendChild(img);
-                    carouselViewport.appendChild(slide);
-                    imageCount++;
-                });
-                updateGalleryStatus();
-                carouselViewport.scrollTo({ left: carouselViewport.scrollWidth, behavior: 'smooth' });
-            }
-
-            fileInput.addEventListener('change', event => {
-                addImagesToCarousel(event.target.files);
-                fileInput.value = '';
-            });
-            clearGalleryBtn.addEventListener('click', () => {
-                imageUrls.forEach(url => URL.revokeObjectURL(url));
-                imageUrls.length = 0;
-                imageCount = 0;
-                showEmptyGallery();
-                updateGalleryStatus();
-                carouselViewport.scrollTo({ left: 0, behavior: 'smooth' });
-            });
-            dropZone.addEventListener('dragover', event => { event.preventDefault(); dropZone.classList.add('dragover'); });
-            dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-            dropZone.addEventListener('drop', event => {
-                event.preventDefault();
-                dropZone.classList.remove('dragover');
-                if (event.dataTransfer && event.dataTransfer.files) addImagesToCarousel(event.dataTransfer.files);
-            });
-            window.addEventListener('paste', event => {
-                const items = event.clipboardData && event.clipboardData.items;
-                if (!items) return;
-                const pastedFiles = [];
-                for (let i = 0; i < items.length; i++) {
-                    if (items[i].type && items[i].type.startsWith('image/')) {
-                        const file = items[i].getAsFile();
-                        if (file) pastedFiles.push(file);
-                    }
-                }
-                if (pastedFiles.length > 0) { event.preventDefault(); addImagesToCarousel(pastedFiles); }
-            });
-            prevBtn.addEventListener('click', () => carouselViewport.scrollBy({ left: -carouselViewport.clientWidth, behavior: 'smooth' }));
-            nextBtn.addEventListener('click', () => carouselViewport.scrollBy({ left: carouselViewport.clientWidth, behavior: 'smooth' }));
-
-            // Zwraca indeks slajdu, którego środek jest najbliżej środka podglądu.
-            // Działa zarówno po kliknięciu strzałki, jak i po przesunięciu palcem.
-            function getActiveSlideIndex(viewport, slides) {
-                if (!slides.length) return -1;
-                const viewportRect = viewport.getBoundingClientRect();
-                const viewportCenter = viewportRect.left + viewportRect.width / 2;
-                let bestIndex = 0;
-                let bestDistance = Infinity;
-
-                slides.forEach((slide, index) => {
-                    const rect = slide.getBoundingClientRect();
-                    const slideCenter = rect.left + rect.width / 2;
-                    const distance = Math.abs(slideCenter - viewportCenter);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        bestIndex = index;
-                    }
-                });
-                return bestIndex;
-            }
-
-            exportBtn.addEventListener('click', async () => {
-                if (typeof htmlToImage === 'undefined') {
-                    const reason = window.__htmlToImageLoadFailed
-                        ? 'Nie udało się załadować biblioteki eksportu z obu źródeł.'
-                        : 'Biblioteka eksportu jeszcze się ładuje.';
-                    alert(`${reason} Sprawdź połączenie z internetem. Jeśli otwierasz plik bezpośrednio jako file://, uruchom go z GitHub Pages lub lokalnego serwera HTTP i spróbuj ponownie.`);
-                    return;
-                }
-
-                const dimensions = getSelectedDimensions();
-                if (!dimensions) {
-                    alert('Sprawdź własny rozmiar grafiki. Szerokość i wysokość muszą mieścić się w zakresie 320–6000 px.');
-                    return;
-                }
-
-                const originalButtonContent = exportBtn.innerHTML;
-                let exportTarget = null;
-                let exportHost = null;
-                exportBtn.disabled = true;
-                exportBtn.innerHTML = 'Przygotowuję PNG…';
-
-                try {
-                    updateCanvasLayout();
-                    renderBackground();
-                    updatePhoneTransform();
-                    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
-                    // Zapamiętujemy slajd widoczny w oryginalnej karuzeli.
-                    const originalSlides = imageCount > 0
-                        ? Array.from(carouselViewport.querySelectorAll('.carousel-slide'))
-                        : [];
-                    const activeIndex = getActiveSlideIndex(carouselViewport, originalSlides);
-
-                    // Kopia zapobiega zmianom w podglądzie widocznym dla użytkownika.
-                    exportTarget = canvasTarget.cloneNode(true);
-                    exportHost = document.createElement('div');
-                    Object.assign(exportHost.style, {
-                        position: 'fixed',
-                        left: '-10000px',
-                        top: '0',
-                        width: `${canvasTarget.offsetWidth}px`,
-                        height: `${canvasTarget.offsetHeight}px`,
-                        overflow: 'hidden',
-                        pointerEvents: 'none',
-                        zIndex: '-1'
-                    });
-                    Object.assign(exportTarget.style, {
-                        position: 'relative',
-                        left: '0',
-                        top: '0',
-                        margin: '0',
-                        maxWidth: 'none',
-                        pointerEvents: 'none'
-                    });
-
-                    // W kopii galerii zostawiamy tylko bieżące zdjęcie.
-                    // Po usunięciu pozostałych slajdów wybrany trafia na początek,
-                    // więc wynik nie zależy od scrollLeft w bibliotece eksportującej.
-                    if (activeIndex >= 0) {
-                        const exportCarousel = exportTarget.querySelector('#carouselViewport');
-                        const exportSlides = Array.from(exportCarousel.querySelectorAll('.carousel-slide'));
-                        exportCarousel.style.overflow = 'hidden';
-                        exportCarousel.style.scrollSnapType = 'none';
-                        exportCarousel.style.scrollBehavior = 'auto';
-                        exportSlides.forEach((slide, index) => {
-                            if (index !== activeIndex) {
-                                slide.remove();
-                            } else {
-                                slide.style.display = 'flex';
-                                slide.style.flex = '0 0 100%';
-                                slide.style.width = '100%';
-                                slide.style.height = '100%';
-                                slide.style.scrollSnapAlign = 'none';
-                            }
-                        });
-                        exportCarousel.scrollLeft = 0;
-                    }
-
-                    document.body.appendChild(exportHost);
-                    exportHost.appendChild(exportTarget);
-
-                    // Czekamy na obrazy znajdujące się w eksporcie.
-                    const exportImages = Array.from(exportTarget.querySelectorAll('img'));
-                    await Promise.all(exportImages.map(async img => {
-                        if (img.complete && img.naturalWidth > 0) {
-                            if (typeof img.decode === 'function') await img.decode().catch(() => {});
-                            return;
-                        }
-                        if (typeof img.decode === 'function') {
-                            await img.decode().catch(() => {});
-                            return;
-                        }
-                        await new Promise(resolve => {
-                            img.addEventListener('load', resolve, { once: true });
-                            img.addEventListener('error', resolve, { once: true });
-                        });
-                    }));
-
-                    const dataUrl = await htmlToImage.toPng(exportTarget, {
-                        cacheBust: false,
-                        pixelRatio: 1,
-                        canvasWidth: dimensions.width,
-                        canvasHeight: dimensions.height,
-                        filter: node => !node.classList || !node.classList.contains('nav-arrow')
-                    });
-
-                    const link = document.createElement('a');
-                    link.download = `mockup-${dimensions.width}x${dimensions.height}-${Date.now()}.png`;
-                    link.href = dataUrl;
-                    link.click();
-                } catch (error) {
-                    console.error('Błąd podczas generowania grafiki:', error);
-                    const details = error && error.message ? `\n\nSzczegóły: ${error.message}` : '';
-                    alert(`Nie udało się wygenerować grafiki. Spróbuj ponownie lub zmniejsz własny rozmiar eksportu. Jeśli otwierasz plik przez file://, przetestuj wersję na GitHub Pages.${details}`);
-                } finally {
-                    if (exportHost && exportHost.parentNode) exportHost.parentNode.removeChild(exportHost);
-                    else if (exportTarget && exportTarget.parentNode) exportTarget.parentNode.removeChild(exportTarget);
-                    exportBtn.innerHTML = originalButtonContent;
-                    exportBtn.disabled = false;
-                }
-            });
-        });
-    </script>
+// eksport
+$('export').addEventListener('click',async()=>{
+  if(typeof htmlToImage==='undefined'){
+    alert((window.__h2iFail?'Nie udało się załadować biblioteki eksportu.':'Biblioteka eksportu jeszcze się ładuje.')+' Sprawdź połączenie z internetem. Przy otwarciu pliku przez file:// uruchom stronę z GitHub Pages lub lokalnego serwera.');return;
+  }
+  const d=dims();if(!d){alert('Szerokość i wysokość muszą mieścić się w zakresie 320–6000 px.');return}
+  const btn=$('export'),old=btn.textContent;btn.disabled=true;btn.textContent='Przygotowuję PNG…';
+  let host=null;
+  try{
+    render();
+    const c=cv.cloneNode(true);c.removeAttribute('id');
+    c.style.transform='none';c.style.left='0';c.style.top='0';
+    host=document.createElement('div');
+    Object.assign(host.style,{position:'fixed',left:'-20000px',top:'0',width:W+'px',height:H+'px',overflow:'hidden',pointerEvents:'none',zIndex:'-1'});
+    host.appendChild(c);document.body.appendChild(host);
+    await Promise.all([...c.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+    const url=await htmlToImage.toPng(c,{pixelRatio:1,width:W,height:H,cacheBust:false});
+    const a=document.createElement('a');a.download=`mockup-${W}x${H}-${Date.now()}.png`;a.href=url;a.click();
+  }catch(err){
+    console.error(err);
+    alert('Nie udało się wygenerować grafiki. Spróbuj mniejszego rozmiaru lub otwórz stronę przez GitHub Pages.'+(err&&err.message?'\n\nSzczegóły: '+err.message:''));
+  }finally{
+    if(host&&host.parentNode)host.parentNode.removeChild(host);
+    btn.textContent=old;btn.disabled=false;
+  }
+});
+});
+</script>
 </body>
 </html>
