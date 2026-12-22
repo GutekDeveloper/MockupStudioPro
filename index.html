@@ -158,7 +158,7 @@ input[type=range]{width:100%;accent-color:#818cf8;height:28px}
 .scene{position:absolute;left:50%;top:50%;transform-origin:center;perspective:2200px}
 .dev{position:absolute;filter:drop-shadow(0 30px 38px rgba(0,0,0,.5))}
 .scr{position:absolute;overflow:hidden;background:linear-gradient(160deg,#1e293b,#0b1020);border:solid #111827;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:20px;text-align:center}
-.scr img{width:100%;height:100%;object-fit:cover;display:block}
+.scr img{display:block;max-width:none;user-select:none;pointer-events:none}
 .dev .a,.dev .b{position:absolute;display:none}
 .phone .scr{inset:0;border-width:11px;border-radius:56px}
 .phone .scr::after{content:'';position:absolute;top:8px;left:50%;width:84px;height:24px;margin-left:-42px;background:#000;border-radius:14px}
@@ -313,7 +313,7 @@ input[type=range]{width:100%;accent-color:#818cf8;height:28px}
     <div class="rg"><div class="rl"><label for="str">Siła perspektywy</label><span id="strV">100%</span></div><input type="range" id="str" min="0" max="150" value="100"></div>
     <div class="device-picker-area">
       <div class="device-picker-heading">Przypisz zdjęcie do każdego urządzenia</div>
-      <p class="hint">Wybierz zdjęcie, orientację telefonu lub tabletu, a w „Dopasuj obraz” ustaw sposób wypełnienia ekranu, powiększenie, położenie i obrót obrazu.</p>
+      <p class="hint">Wybierz zdjęcie i orientację urządzenia. Tryb „Pokaż cały obraz” zachowuje cały plakat bez przycinania; powiększenie i położenie pozwalają później świadomie ustawić kadr.</p>
       <div class="device-pickers" id="devicePickers" aria-live="polite"></div>
     </div>
   </div>
@@ -462,7 +462,7 @@ const DEVICE_LABELS={
   tvPhone:['Telewizor','Telefon'],
   family:['Monitor','Tablet','Telefon']
 };
-const DEFAULT_ADJUSTMENT={fit:'cover',zoom:100,x:50,y:50,rotation:0};
+const DEFAULT_ADJUSTMENT={fit:'contain',zoom:100,x:50,y:50,rotation:0};
 
 function getDeviceSize(type,orientation='portrait',single=false){
   const base=(single?SINGLE:SIZES)[type]||SIZES.phone;
@@ -640,7 +640,7 @@ function renderDevicePickers(){
     const fitLabel=document.createElement('label');fitLabel.textContent='Sposób dopasowania';
     const fitSelect=document.createElement('select');
     fitSelect.setAttribute('aria-label','Sposób dopasowania: '+device.label);
-    [['cover','Wypełnij ekran — przytnij brzegi'],['contain','Pokaż cały obraz'],['fill','Rozciągnij do ekranu']].forEach(([value,text])=>{
+    [['contain','Pokaż cały obraz — bez przycinania'],['cover','Wypełnij ekran — przytnij brzegi'],['fill','Rozciągnij do ekranu']].forEach(([value,text])=>{
       const option=document.createElement('option');option.value=value;option.textContent=text;fitSelect.appendChild(option);
     });
     fitSelect.value=adjustment.fit;
@@ -662,7 +662,7 @@ function renderDevicePickers(){
       });
       wrap.append(labelEl,input);grid.appendChild(wrap);
     };
-    makeRange('Powiększenie','zoom',50,250,5,'%');
+    makeRange('Powiększenie','zoom',10,300,5,'%');
     makeRange('Położenie poziome','x',0,100,1,'%');
     makeRange('Położenie pionowe','y',0,100,1,'%');
 
@@ -706,12 +706,70 @@ function dims(){
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 
 function getScreenInnerSize(type,width,height){
+  // Wymiary pola obrazu liczymy wewnątrz ramek urządzeń, bez ich obramowania.
   if(type==='phone')return [Math.max(1,width-22),Math.max(1,height-22)];
   if(type==='tablet')return [Math.max(1,width-36),Math.max(1,height-36)];
-  if(type==='laptop')return [740,470];
-  if(type==='monitor')return [860,484];
-  if(type==='tv')return [960,540];
-  return [width,height];
+  if(type==='laptop')return [716,444];
+  if(type==='monitor')return [836,450];
+  if(type==='tv')return [944,524];
+  return [Math.max(1,width),Math.max(1,height)];
+}
+
+/*
+ * Dopasowanie jest liczone z naturalnych wymiarów pliku, a nie z rozmiaru
+ * ramki ekranu. Dzięki temu tryb "Pokaż cały obraz" naprawdę pokazuje
+ * cały plakat/zdjęcie, także po zmniejszeniu i obrocie.
+ */
+function applyScreenImageLayout(img){
+  const naturalW=img.naturalWidth;
+  const naturalH=img.naturalHeight;
+  if(!naturalW||!naturalH)return;
+
+  const screenW=Number(img.dataset.screenWidth);
+  const screenH=Number(img.dataset.screenHeight);
+  if(!screenW||!screenH)return;
+
+  const fit=img.dataset.fit||'contain';
+  const zoom=Math.max(10,Math.min(300,Number(img.dataset.zoom)||100))/100;
+  const x=Math.max(0,Math.min(100,Number(img.dataset.posX)||50));
+  const y=Math.max(0,Math.min(100,Number(img.dataset.posY)||50));
+  const rotation=((Number(img.dataset.rotation)||0)%360+360)%360;
+  const rotated=rotation===90||rotation===270;
+
+  // Najpierw uwzględniamy obrót, potem dopasowujemy widoczny prostokąt do ekranu.
+  const sourceW=rotated?naturalH:naturalW;
+  const sourceH=rotated?naturalW:naturalH;
+
+  let fittedW=screenW;
+  let fittedH=screenH;
+
+  if(fit==='contain'||fit==='cover'){
+    const scaleX=screenW/sourceW;
+    const scaleY=screenH/sourceH;
+    const scale=fit==='contain'?Math.min(scaleX,scaleY):Math.max(scaleX,scaleY);
+    fittedW=sourceW*scale;
+    fittedH=sourceH*scale;
+  }
+
+  // Zoom jest stosowany po dopasowaniu. Zmniejszanie w trybie contain
+  // nie przycina obrazu; powiększanie pozwala świadomie wykadrować fragment.
+  const finalW=fittedW*zoom;
+  const finalH=fittedH*zoom;
+
+  // 0% = wyrównanie do lewej/góry, 50% = środek, 100% = prawa/dół.
+  // Wartość działa również wtedy, gdy obraz jest mniejszy od ekranu.
+  const shiftX=((50-x)/50)*(finalW-screenW)/2;
+  const shiftY=((50-y)/50)*(finalH-screenH)/2;
+
+  // Po obrocie CSS zamienia szerokość z wysokością, dlatego wymiary
+  // elementu przed obrotem muszą być odwrotne.
+  img.style.width=(rotated?finalH:finalW)+'px';
+  img.style.height=(rotated?finalW:finalH)+'px';
+  img.style.left='calc(50% + '+shiftX+'px)';
+  img.style.top='calc(50% + '+shiftY+'px)';
+  img.style.objectFit='fill';
+  img.style.objectPosition='50% 50%';
+  img.style.transform='translate(-50%,-50%) rotate('+rotation+'deg)';
 }
 
 function mk(type,src,width,height,adjustment,orientation){
@@ -720,14 +778,23 @@ function mk(type,src,width,height,adjustment,orientation){
   el.style.width=width+'px';el.style.height=height+'px';
   const screen=document.createElement('div');screen.className='scr';
   if(src){
-    const img=document.createElement('img');img.src=src;img.alt='';img.draggable=false;
+    const img=document.createElement('img');
+    img.alt='';img.draggable=false;
     const [screenW,screenH]=getScreenInnerSize(type,width,height);
-    const rotated=adjustment.rotation===90||adjustment.rotation===270;
-    img.style.width=(rotated?screenH:screenW)+'px';
-    img.style.height=(rotated?screenW:screenH)+'px';
-    img.style.objectFit=adjustment.fit;
-    img.style.objectPosition=adjustment.x+'% '+adjustment.y+'%';
-    img.style.transform='translate(-50%,-50%) rotate('+adjustment.rotation+'deg) scale('+(adjustment.zoom/100)+')';
+
+    // Dane są zapisane również w atrybutach, aby eksport PNG mógł
+    // ponownie wyliczyć wymiary po dekodowaniu sklonowanego obrazu.
+    img.dataset.screenWidth=String(screenW);
+    img.dataset.screenHeight=String(screenH);
+    img.dataset.fit=adjustment.fit||'contain';
+    img.dataset.zoom=String(adjustment.zoom??100);
+    img.dataset.posX=String(adjustment.x??50);
+    img.dataset.posY=String(adjustment.y??50);
+    img.dataset.rotation=String(adjustment.rotation??0);
+
+    img.addEventListener('load',()=>applyScreenImageLayout(img));
+    img.src=src;
+    if(img.complete&&img.naturalWidth)applyScreenImageLayout(img);
     screen.appendChild(img);
   }else{
     screen.textContent='Twój ekran';
@@ -878,7 +945,12 @@ $('export').addEventListener('click',async()=>{
     host=document.createElement('div');
     Object.assign(host.style,{position:'fixed',left:'-20000px',top:'0',width:W+'px',height:H+'px',overflow:'hidden',pointerEvents:'none',zIndex:'-1'});
     host.appendChild(c);document.body.appendChild(host);
-    await Promise.all([...c.querySelectorAll('img')].map(i=>i.decode?i.decode().catch(()=>{}):0));
+    const exportImages=[...c.querySelectorAll('img')];
+    await Promise.all(exportImages.map(i=>i.decode?i.decode().catch(()=>{}):new Promise(resolve=>{
+      if(i.complete)resolve();else{i.onload=resolve;i.onerror=resolve;}
+    })));
+    // Przeliczamy dopasowanie także na klonach używanych do eksportu.
+    exportImages.forEach(applyScreenImageLayout);
     const url=await htmlToImage.toPng(c,{pixelRatio:1,width:W,height:H,cacheBust:false});
     const a=document.createElement('a');a.download=`mockup-${W}x${H}-${Date.now()}.png`;a.href=url;a.click();
   }catch(err){
