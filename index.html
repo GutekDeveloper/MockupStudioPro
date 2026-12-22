@@ -32,7 +32,7 @@
   "operatingSystem": "Any",
   "browserRequirements": "Współczesna przeglądarka internetowa z obsługą JavaScript",
   "inLanguage": "pl-PL",
-  "description": "Darmowy generator mockupów online. Pozwala tworzyć grafiki promocyjne z własnych zrzutów ekranu w wizualizacjach telefonu, tabletu, laptopa, monitora i telewizora. Oferuje układy kilku urządzeń, perspektywę 3D, tekst, gradienty i eksport PNG.",
+  "description": "Darmowy generator mockupów online. Pozwala tworzyć grafiki promocyjne z własnych zrzutów ekranu w wizualizacjach telefonu, tabletu, laptopa, monitora i telewizora. Oferuje układy kilku urządzeń, niezależne dopasowanie obrazu na każdym ekranie, pionową i poziomą orientację telefonu oraz tabletu, perspektywę 3D, tekst, gradienty i eksport PNG.",
   "isAccessibleForFree": true,
   "featureList": [
     "Mockup telefonu, tabletu, laptopa, monitora i telewizora",
@@ -115,6 +115,37 @@ input[type=range]{width:100%;accent-color:#818cf8;height:28px}
 .ck{display:flex;align-items:center;gap:9px;cursor:pointer}
 .ck input{width:18px;height:18px;accent-color:#818cf8}
 .osz{border:1px solid rgba(165,180,252,.2);background:rgba(99,102,241,.09);color:#c7d2fe;padding:10px 12px;border-radius:10px;font-size:.78rem;line-height:1.5}
+.device-picker-area{display:flex;flex-direction:column;gap:8px;padding-top:5px;border-top:1px solid rgba(255,255,255,.08)}
+.device-picker-heading{font-size:.76rem;font-weight:800;color:#c4b5fd;letter-spacing:.025em}
+.device-pickers{display:flex;flex-direction:column;gap:9px;min-width:0}
+.device-picker{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.16);min-width:0}
+.device-picker-preview{width:58px;height:58px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:linear-gradient(145deg,rgba(99,102,241,.18),rgba(15,23,42,.8));color:var(--mut);font-size:.62rem;text-align:center}
+.device-picker-preview img{display:block;width:100%;height:100%;object-fit:cover}
+.device-picker-controls{display:flex;flex-direction:column;gap:5px;min-width:0}
+.device-picker-controls label{font-size:.75rem;font-weight:750;color:#e2e8f0}
+.device-picker-controls select{padding:9px 10px;font-size:.76rem;min-width:0}
+.device-picker-note{color:var(--mut);font-size:.66rem;line-height:1.35;overflow-wrap:anywhere}
+.device-picker-empty{padding:11px 12px;border:1px dashed var(--line);border-radius:11px;color:var(--mut);font-size:.74rem;line-height:1.5;background:rgba(0,0,0,.1)}
+.device-orientation{display:flex;flex-direction:column;gap:4px;margin-top:3px}
+.device-orientation label{font-size:.68rem;color:#cbd5e1;font-weight:700}
+.device-orientation select{padding:7px 8px;font-size:.7rem}
+.device-adjust{grid-column:1/-1;min-width:0;border-top:1px solid rgba(255,255,255,.08);padding-top:7px;margin-top:1px}
+.device-adjust summary{cursor:pointer;list-style:none;color:#c4b5fd;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.device-adjust summary::-webkit-details-marker{display:none}
+.device-adjust summary::after{content:'＋';font-size:.8rem;color:#a5b4fc}
+.device-adjust[open] summary::after{content:'−'}
+.device-adjust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:9px}
+.adjust-control{display:flex;flex-direction:column;gap:4px;min-width:0}
+.adjust-control.wide{grid-column:1/-1}
+.adjust-control label{display:flex;align-items:center;justify-content:space-between;gap:7px;color:#cbd5e1;font-size:.65rem;line-height:1.2;font-weight:700}
+.adjust-control output{color:#c4b5fd;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adjust-control select{padding:7px 8px;font-size:.68rem}
+.adjust-control input[type=range]{height:19px;margin:0}
+.adjust-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+.adjust-reset{padding:6px 9px;font-size:.65rem}
+.scr{position:absolute;overflow:hidden;background:linear-gradient(160deg,#1e293b,#0b1020);border:solid #111827;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:20px;text-align:center}
+.scr img{position:absolute;left:50%;top:50%;display:block;max-width:none;object-fit:cover;transform:translate(-50%,-50%);transform-origin:center center;user-select:none;pointer-events:none}
+.phone.landscape .scr::after{top:50%;left:8px;width:24px;height:84px;margin:0;transform:translateY(-50%)}
 .preview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:sticky;top:90px;height:calc(100vh - 110px);min-width:0;z-index:5}
 .pv{position:relative;flex:0 0 auto;border-radius:14px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,.45)}
 .cv{position:absolute;left:0;top:0;transform-origin:0 0;--u:1;--ts:1;display:flex;flex-direction:column;align-items:center;overflow:hidden;isolation:isolate;padding:calc(130px*var(--u)) calc(120px*var(--u));gap:calc(64px*var(--u));font-family:var(--font);color:#fff}
@@ -162,6 +193,82 @@ input[type=range]{width:100%;accent-color:#818cf8;height:28px}
 .seo-footer a:hover{text-decoration:underline}
 @media(max-width:800px){.seo-grid{grid-template-columns:1fr 1fr}.seo-faq{grid-template-columns:1fr}}
 @media(max-width:640px){.seo-content{width:calc(100% - 20px);padding:20px 16px;margin-bottom:24px;border-radius:17px}.seo-grid{grid-template-columns:1fr;gap:10px}.seo-card{padding:15px}.seo-content p{font-size:.84rem}.seo-footer{width:calc(100% - 28px)}}
+
+
+/* Responsywne rozmieszczenie ustawień urządzeń i przypisywania zdjęć */
+@media (min-width:641px){
+  /* Pierwsze dwie sekcje mają pełną szerokość panelu, dzięki czemu
+     przypisania zdjęć nie są ściskane w wąskiej kolumnie. */
+  .panel > .sec:nth-child(1),
+  .panel > .sec:nth-child(2){grid-column:1 / -1}
+
+  .panel > .sec:nth-child(2){
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    column-gap:14px;
+    row-gap:10px;
+  }
+  .panel > .sec:nth-child(2) > h2,
+  .panel > .sec:nth-child(2) > .device-picker-area{grid-column:1 / -1}
+
+  .device-picker-area{gap:7px}
+  .device-pickers{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+    gap:8px;
+  }
+  .device-picker{
+    grid-template-columns:44px minmax(0,1fr);
+    align-items:center;
+    gap:8px;
+    padding:7px;
+  }
+  .device-picker-preview{width:44px;height:44px}
+  .device-picker-controls{gap:4px}
+  .device-picker-controls label{font-size:.69rem;line-height:1.2;overflow-wrap:anywhere}
+  .device-picker-controls select{padding:7px 8px;font-size:.7rem}
+  .device-picker-note{
+    font-size:.6rem;
+    line-height:1.2;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+  }
+  .device-orientation select{padding:6px 7px;font-size:.66rem}
+  .device-adjust-grid{gap:7px 8px}
+  .adjust-control label{font-size:.61rem}
+  .adjust-control select{padding:6px 7px;font-size:.65rem}
+}
+
+/* Na szerokich tabletach i mniejszych laptopach cztery ustawienia mieszczą się w jednym rzędzie. */
+@media (min-width:901px) and (max-width:1120px){
+  .panel > .sec:nth-child(2){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* Panel ma tu stałą, węższą szerokość — dwa pola ustawień są czytelniejsze niż cztery. */
+@media (min-width:1121px){
+  .panel > .sec:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Telefony: karty układają się automatycznie w dwie lub jedną kolumnę. */
+@media (max-width:640px){
+  .device-picker-area{gap:7px}
+  .device-pickers{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+    gap:8px;
+  }
+  .device-picker{grid-template-columns:40px minmax(0,1fr);gap:7px;padding:7px}
+  .device-picker-preview{width:40px;height:40px}
+  .device-picker-controls{gap:4px}
+  .device-picker-controls label{font-size:.7rem;line-height:1.2}
+  .device-picker-controls select{padding:7px 8px;font-size:.7rem}
+  .device-picker-note{font-size:.6rem;line-height:1.2}
+  .device-adjust-grid{grid-template-columns:1fr 1fr;gap:7px}
+  .adjust-control label{font-size:.62rem}
+}
 </style>
 </head>
 <body>
@@ -185,7 +292,7 @@ input[type=range]{width:100%;accent-color:#818cf8;height:28px}
     <div class="drop" id="drop"><input type="file" id="file" multiple accept="image/*" aria-label="Wybierz zdjęcia"><p><strong>Dotknij, aby dodać zrzuty ekranu</strong> albo przeciągnij pliki.<br>Możesz też wkleić obraz (Ctrl+V).</p></div>
     <div class="row"><span id="gstat" aria-live="polite">Brak zdjęć</span><button class="btn2" id="clear" type="button" disabled>Wyczyść</button></div>
     <div class="thumbs" id="thumbs"></div>
-    <p class="hint">Zdjęcia trafiają do urządzeń po kolei. Gdy jest ich mniej niż ekranów, kolejność się powtarza. Dotknij miniatury, by ustawić ją jako pierwszą.</p>
+    <p class="hint">Kliknij miniaturę, aby zmienić kolejność automatycznego przypisywania. Konkretne zdjęcia dla poszczególnych urządzeń ustawisz w sekcji „2. Urządzenia”.</p>
   </div>
 
   <div class="sec">
@@ -204,6 +311,11 @@ input[type=range]{width:100%;accent-color:#818cf8;height:28px}
     <div class="fg"><label for="pers">Perspektywa 3D</label>
       <select id="pers"><option value="front">Na wprost</option><option value="left">Z lewej</option><option value="right">Z prawej</option><option value="dyn">Dynamiczna</option></select></div>
     <div class="rg"><div class="rl"><label for="str">Siła perspektywy</label><span id="strV">100%</span></div><input type="range" id="str" min="0" max="150" value="100"></div>
+    <div class="device-picker-area">
+      <div class="device-picker-heading">Przypisz zdjęcie do każdego urządzenia</div>
+      <p class="hint">Wybierz zdjęcie, orientację telefonu lub tabletu, a w „Dopasuj obraz” ustaw sposób wypełnienia ekranu, powiększenie, położenie i obrót obrazu.</p>
+      <div class="device-pickers" id="devicePickers" aria-live="polite"></div>
+    </div>
   </div>
 
   <div class="sec">
@@ -322,8 +434,8 @@ input[type=range]{width:100%;accent-color:#818cf8;height:28px}
 document.addEventListener('DOMContentLoaded',()=>{
 const $=id=>document.getElementById(id);
 const FORMATS={story:[1080,1920],portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],classic:[1080,1440]};
-const SIZES={phone:[300,620],tablet:[540,720],laptop:[800,492],monitor:[860,554],tv:[960,570]};
-const SINGLE={phone:[460,720],tablet:[660,840],laptop:[980,640],monitor:[1020,680],tv:[1100,700]};
+const SIZES={phone:[270,620],tablet:[540,720],laptop:[800,492],monitor:[860,554],tv:[960,570]};
+const SINGLE={phone:[400,720],tablet:[660,840],laptop:[980,640],monitor:[1020,680],tv:[1100,700]};
 // [typ, środek x, środek y, obrót Y, skala] w układzie o wymiarach w × h
 const LAYOUTS={
   duo:{w:900,h:760,d:[['phone',290,380,14,1],['phone',610,380,-14,1]]},
@@ -335,9 +447,256 @@ const LAYOUTS={
 const PERS={front:[0,0,0],left:[-18,0,0],right:[18,0,0],dyn:[-14,8,-6]};
 // kolor 1, kolor 2, kąt, kolor tekstu
 const PRESETS=[['#0f172a','#4338ca',135,'#fff'],['#1e1b4b','#be185d',150,'#fff'],['#022c22','#0d9488',160,'#fff'],['#f97316','#db2777',135,'#fff'],['#0ea5e9','#6366f1',135,'#fff'],['#18181b','#52525b',160,'#fff'],['#fde68a','#fda4af',135,'#1f2937'],['#e0e7ff','#f5d0fe',135,'#1f2937'],['#064e3b','#facc15',120,'#fff'],['#f8fafc','#cbd5e1',160,'#0f172a']];
-const imgs=[];let W=1080,H=1920,box=[1,1],pickedPreset=-1;
+const imgs=[];
+const imageAssignments={};
+const imageAdjustments={};
+const deviceOrientations={};
+let nextImageId=1,W=1080,H=1920,box=[1,1],pickedPreset=-1;
 const cv=$('cv'),pv=$('pv'),stage=$('stage'),scene=$('scene'),area=$('area');
 const val=id=>$(id).value;
+const DEVICE_NAMES={phone:'Telefon',tablet:'Tablet',laptop:'Laptop',monitor:'Monitor',tv:'Telewizor'};
+const DEVICE_LABELS={
+  duo:['Telefon — lewy','Telefon — prawy'],
+  trio:['Telefon — lewy','Telefon — prawy','Telefon — środkowy'],
+  laptopPhone:['Laptop','Telefon'],
+  tvPhone:['Telewizor','Telefon'],
+  family:['Monitor','Tablet','Telefon']
+};
+const DEFAULT_ADJUSTMENT={fit:'cover',zoom:100,x:50,y:50,rotation:0};
+
+function getDeviceSize(type,orientation='portrait',single=false){
+  const base=(single?SINGLE:SIZES)[type]||SIZES.phone;
+  if((type==='phone'||type==='tablet')&&orientation==='landscape')return [base[1],base[0]];
+  return [base[0],base[1]];
+}
+function getImageAdjustment(deviceId){
+  if(!imageAdjustments[deviceId])imageAdjustments[deviceId]={...DEFAULT_ADJUSTMENT};
+  return imageAdjustments[deviceId];
+}
+function getDeviceDefinitions(){
+  const layoutName=val('layout');
+  if(layoutName==='single'){
+    const type=val('devType');
+    const orientation=deviceOrientations.single||'portrait';
+    const size=getDeviceSize(type,orientation,true);
+    box=[size[0],size[1]];
+    return [{id:'single',label:'Ekran — '+(DEVICE_NAMES[type]||'urządzenie'),type,orientation,size,layout:[type,size[0]/2,size[1]/2,0,1]}];
+  }
+
+  const layout=LAYOUTS[layoutName];
+  const labels=DEVICE_LABELS[layoutName]||[];
+  const devices=layout.d.map((source,index)=>{
+    const id=layoutName+'-'+index;
+    const type=source[0];
+    const orientation=(type==='phone'||type==='tablet')?(deviceOrientations[id]||'portrait'):'portrait';
+    return {id,label:labels[index]||('Urządzenie '+(index+1)),type,orientation,size:getDeviceSize(type,orientation),layout:source.slice()};
+  });
+
+  if(layoutName==='duo'||layoutName==='trio'){
+    // Telefony układamy w jednym rzędzie i zachowujemy ich kolejność wizualną.
+    const sorted=devices.map((device,index)=>({device,index})).sort((a,b)=>a.device.layout[1]-b.device.layout[1]);
+    const gap=layoutName==='duo'?34:24;
+    const margin=48;
+    const visualWidths=sorted.map(({device})=>device.size[0]*device.layout[4]);
+    const visualHeights=sorted.map(({device})=>device.size[1]*device.layout[4]);
+    const maxHeight=Math.max(...visualHeights);
+    const totalWidth=visualWidths.reduce((sum,width)=>sum+width,0)+gap*(devices.length-1);
+    box=[Math.ceil(totalWidth+margin*2),Math.ceil(maxHeight+margin*2)];
+    let cursor=margin;
+    sorted.forEach(({device},i)=>{
+      const scale=device.layout[4];
+      const visualWidth=visualWidths[i];
+      device.layout[1]=cursor+visualWidth/2;
+      device.layout[2]=box[1]/2;
+      cursor+=visualWidth+gap;
+    });
+    return devices;
+  }
+
+  // Dla kompozycji mieszanych zachowujemy wzajemne położenie urządzeń,
+  // ale rozsuwamy telefon/tablet na zewnątrz, gdy przechodzi w poziom.
+  const bounds=[];
+  devices.forEach(device=>{
+    const [type,x,y,ry,scale]=device.layout;
+    const original=SIZES[type];
+    if(device.orientation==='landscape'){
+      const widthDelta=(device.size[0]-original[0])*scale;
+      device.layout[1]=x+(x<layout.w/2?-widthDelta/2:widthDelta/2);
+    }
+    const cx=device.layout[1],cy=device.layout[2];
+    const halfW=device.size[0]*scale/2,halfH=device.size[1]*scale/2;
+    bounds.push({left:cx-halfW,right:cx+halfW,top:cy-halfH,bottom:cy+halfH});
+  });
+  const margin=42;
+  const minX=Math.min(...bounds.map(b=>b.left)),maxX=Math.max(...bounds.map(b=>b.right));
+  const minY=Math.min(...bounds.map(b=>b.top)),maxY=Math.max(...bounds.map(b=>b.bottom));
+  const shiftX=margin-minX,shiftY=margin-minY;
+  devices.forEach(device=>{device.layout[1]+=shiftX;device.layout[2]+=shiftY;});
+  box=[Math.ceil(maxX-minX+margin*2),Math.ceil(maxY-minY+margin*2)];
+  return devices;
+}
+
+function imageForDevice(device,index){
+  const assignedId=imageAssignments[device.id];
+  if(assignedId){
+    for(let i=0;i<imgs.length;i++){
+      if(String(imgs[i].id)===String(assignedId))return imgs[i];
+    }
+  }
+  return imgs.length?imgs[index%imgs.length]:null;
+}
+
+function renderDevicePickers(){
+  const root=$('devicePickers');
+  if(!root)return;
+  root.innerHTML='';
+  const devices=getDeviceDefinitions();
+
+  devices.forEach((device,index)=>{
+    const assignedId=imageAssignments[device.id]||'';
+    const selectedImage=imageForDevice(device,index);
+    const adjustment=getImageAdjustment(device.id);
+    const card=document.createElement('div');
+    card.className='device-picker';
+
+    const preview=document.createElement('div');
+    preview.className='device-picker-preview';
+    if(selectedImage){
+      const image=document.createElement('img');
+      image.src=selectedImage.url;
+      image.alt='Podgląd: '+selectedImage.name;
+      preview.appendChild(image);
+    }else{
+      const placeholder=document.createElement('span');
+      placeholder.textContent='Brak zdjęcia';
+      preview.appendChild(placeholder);
+    }
+
+    const controls=document.createElement('div');
+    controls.className='device-picker-controls';
+    const selectId='image-for-'+device.id;
+    const label=document.createElement('label');
+    label.htmlFor=selectId;
+    label.textContent=device.label;
+
+    const select=document.createElement('select');
+    select.id=selectId;
+    select.setAttribute('aria-label','Zdjęcie dla: '+device.label);
+    const automatic=document.createElement('option');
+    automatic.value='';
+    automatic.textContent=imgs.length?'Automatycznie — zdjęcie '+((index%imgs.length)+1)+' z galerii':'Dodaj najpierw zdjęcia';
+    select.appendChild(automatic);
+    imgs.forEach((photo,photoIndex)=>{
+      const option=document.createElement('option');
+      option.value=String(photo.id);
+      option.textContent='Zdjęcie '+(photoIndex+1)+' — '+photo.name;
+      select.appendChild(option);
+    });
+    select.value=assignedId;
+    select.disabled=!imgs.length;
+    select.addEventListener('change',function(){
+      if(this.value)imageAssignments[device.id]=this.value;
+      else delete imageAssignments[device.id];
+      render();
+    });
+
+    controls.append(label,select);
+
+    if(device.type==='phone'||device.type==='tablet'){
+      const orientationWrap=document.createElement('div');
+      orientationWrap.className='device-orientation';
+      const orientationLabel=document.createElement('label');
+      orientationLabel.textContent='Orientacja urządzenia';
+      const orientationSelect=document.createElement('select');
+      orientationSelect.setAttribute('aria-label','Orientacja: '+device.label);
+      [['portrait','Pionowo'],['landscape','Poziomo']].forEach(([value,text])=>{
+        const option=document.createElement('option');option.value=value;option.textContent=text;orientationSelect.appendChild(option);
+      });
+      orientationSelect.value=device.orientation;
+      orientationSelect.addEventListener('change',function(){
+        deviceOrientations[device.id]=this.value;
+        render();
+      });
+      orientationWrap.append(orientationLabel,orientationSelect);
+      controls.appendChild(orientationWrap);
+    }
+
+    const note=document.createElement('div');
+    note.className='device-picker-note';
+    note.textContent=selectedImage?(assignedId?'Ręcznie przypisano: ':'Automatycznie: ')+selectedImage.name:'Po dodaniu zdjęć wybierzesz obraz dla tego urządzenia.';
+    controls.appendChild(note);
+
+    const advanced=document.createElement('details');
+    advanced.className='device-adjust';
+    const summary=document.createElement('summary');
+    summary.textContent='Dopasuj obraz na ekranie';
+    advanced.appendChild(summary);
+
+    const grid=document.createElement('div');
+    grid.className='device-adjust-grid';
+
+    const fitWrap=document.createElement('div');
+    fitWrap.className='adjust-control wide';
+    const fitLabel=document.createElement('label');fitLabel.textContent='Sposób dopasowania';
+    const fitSelect=document.createElement('select');
+    fitSelect.setAttribute('aria-label','Sposób dopasowania: '+device.label);
+    [['cover','Wypełnij ekran — przytnij brzegi'],['contain','Pokaż cały obraz'],['fill','Rozciągnij do ekranu']].forEach(([value,text])=>{
+      const option=document.createElement('option');option.value=value;option.textContent=text;fitSelect.appendChild(option);
+    });
+    fitSelect.value=adjustment.fit;
+    fitSelect.addEventListener('change',()=>{adjustment.fit=fitSelect.value;refreshDeviceImage(device.id);});
+    fitWrap.append(fitLabel,fitSelect);grid.appendChild(fitWrap);
+
+    const makeRange=(labelText,key,min,max,step,suffix,wide=false)=>{
+      const wrap=document.createElement('div');wrap.className='adjust-control'+(wide?' wide':'');
+      const labelEl=document.createElement('label');
+      const name=document.createElement('span');name.textContent=labelText;
+      const output=document.createElement('output');output.textContent=adjustment[key]+suffix;
+      labelEl.append(name,output);
+      const input=document.createElement('input');input.type='range';input.min=String(min);input.max=String(max);input.step=String(step);input.value=String(adjustment[key]);
+      input.setAttribute('aria-label',labelText+' — '+device.label);
+      input.addEventListener('input',()=>{
+        adjustment[key]=Number(input.value);
+        output.textContent=adjustment[key]+suffix;
+        refreshDeviceImage(device.id);
+      });
+      wrap.append(labelEl,input);grid.appendChild(wrap);
+    };
+    makeRange('Powiększenie','zoom',50,250,5,'%');
+    makeRange('Położenie poziome','x',0,100,1,'%');
+    makeRange('Położenie pionowe','y',0,100,1,'%');
+
+    const rotationWrap=document.createElement('div');rotationWrap.className='adjust-control';
+    const rotationLabel=document.createElement('label');rotationLabel.textContent='Obrót samego zdjęcia';
+    const rotationSelect=document.createElement('select');
+    rotationSelect.setAttribute('aria-label','Obrót zdjęcia: '+device.label);
+    [[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']].forEach(([value,text])=>{
+      const option=document.createElement('option');option.value=String(value);option.textContent=text;rotationSelect.appendChild(option);
+    });
+    rotationSelect.value=String(adjustment.rotation);
+    rotationSelect.addEventListener('change',()=>{adjustment.rotation=Number(rotationSelect.value);refreshDeviceImage(device.id);});
+    rotationWrap.append(rotationLabel,rotationSelect);grid.appendChild(rotationWrap);
+
+    const actions=document.createElement('div');actions.className='adjust-actions';
+    const reset=document.createElement('button');reset.type='button';reset.className='btn2 adjust-reset';reset.textContent='Resetuj dopasowanie';
+    reset.addEventListener('click',()=>{
+      imageAdjustments[device.id]={...DEFAULT_ADJUSTMENT};
+      render();
+      const matching=[...root.querySelectorAll('.device-picker')].find((item)=>item.querySelector('[aria-label="Sposób dopasowania: '+device.label+'"]'));
+      if(matching){const details=matching.querySelector('.device-adjust');if(details)details.open=true;}
+    });
+    actions.appendChild(reset);grid.appendChild(actions);
+    advanced.appendChild(grid);
+
+    card.append(preview,controls,advanced);
+    root.appendChild(card);
+  });
+}
+
+function refreshDeviceImage(deviceId){
+  build();
+  fitScene();
+}
 
 function dims(){
   if(val('fmt')!=='custom')return FORMATS[val('fmt')];
@@ -346,22 +705,47 @@ function dims(){
 }
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 
-function mk(type,src){
-  const [w,h]=SIZES[type],el=document.createElement('div');
-  el.className='dev '+type;el.style.width=w+'px';el.style.height=h+'px';
-  const s=document.createElement('div');s.className='scr';
-  if(src){const i=document.createElement('img');i.src=src;i.alt='';i.draggable=false;s.appendChild(i)}else s.textContent='Twój ekran';
-  el.append(s,Object.assign(document.createElement('div'),{className:'a'}),Object.assign(document.createElement('div'),{className:'b'}));
+function getScreenInnerSize(type,width,height){
+  if(type==='phone')return [Math.max(1,width-22),Math.max(1,height-22)];
+  if(type==='tablet')return [Math.max(1,width-36),Math.max(1,height-36)];
+  if(type==='laptop')return [740,470];
+  if(type==='monitor')return [860,484];
+  if(type==='tv')return [960,540];
+  return [width,height];
+}
+
+function mk(type,src,width,height,adjustment,orientation){
+  const el=document.createElement('div');
+  el.className='dev '+type+(orientation==='landscape'?' landscape':'');
+  el.style.width=width+'px';el.style.height=height+'px';
+  const screen=document.createElement('div');screen.className='scr';
+  if(src){
+    const img=document.createElement('img');img.src=src;img.alt='';img.draggable=false;
+    const [screenW,screenH]=getScreenInnerSize(type,width,height);
+    const rotated=adjustment.rotation===90||adjustment.rotation===270;
+    img.style.width=(rotated?screenH:screenW)+'px';
+    img.style.height=(rotated?screenW:screenH)+'px';
+    img.style.objectFit=adjustment.fit;
+    img.style.objectPosition=adjustment.x+'% '+adjustment.y+'%';
+    img.style.transform='translate(-50%,-50%) rotate('+adjustment.rotation+'deg) scale('+(adjustment.zoom/100)+')';
+    screen.appendChild(img);
+  }else{
+    screen.textContent='Twój ekran';
+  }
+  el.append(screen,Object.assign(document.createElement('div'),{className:'a'}),Object.assign(document.createElement('div'),{className:'b'}));
   return el;
 }
 
 function build(){
-  const P=PERS[val('pers')],k=val('str')/100;let devs;
-  if(val('layout')==='single'){const t=val('devType'),[w,h]=SINGLE[t];box=[w,h];devs=[[t,w/2,h/2,0,1]]}
-  else{const o=LAYOUTS[val('layout')];box=[o.w,o.h];devs=o.d}
+  const P=PERS[val('pers')],k=val('str')/100;
+  const devices=getDeviceDefinitions();
   scene.innerHTML='';scene.style.width=box[0]+'px';scene.style.height=box[1]+'px';
-  devs.forEach(([t,x,y,r,s],i)=>{
-    const el=mk(t,imgs.length?imgs[i%imgs.length]:null),[w,h]=SIZES[t];
+  devices.forEach((device,index)=>{
+    const [t,x,y,r,s]=device.layout;
+    const photo=imageForDevice(device,index);
+    const adjustment=getImageAdjustment(device.id);
+    const [w,h]=device.size;
+    const el=mk(t,photo?photo.url:null,w,h,adjustment,device.orientation);
     el.style.left=(x-w/2)+'px';el.style.top=(y-h/2)+'px';
     el.style.transform=`scale(${s}) rotateX(${P[1]*k}deg) rotateY(${r+P[0]*k}deg) rotateZ(${P[2]*k}deg)`;
     scene.appendChild(el);
@@ -396,6 +780,7 @@ function texts(){
 }
 function render(){
   $('typeBox').hidden=val('layout')!=='single';$('cust').hidden=val('fmt')!=='custom';
+  renderDevicePickers();
   const d=dims();
   if(!d){$('osz').textContent='Wpisz szerokość i wysokość z zakresu 320–6000 px.';return}
   [W,H]=d;const g=gcd(W,H);
@@ -408,21 +793,46 @@ function render(){
 function gallery(){
   $('gstat').textContent=imgs.length?`Zdjęcia: ${imgs.length}`:'Brak zdjęć';$('clear').disabled=!imgs.length;
   const t=$('thumbs');t.innerHTML='';
-  imgs.forEach((u,i)=>{
-    const d=document.createElement('div');d.className='th';d.title='Ustaw jako pierwsze';
-    d.innerHTML=`<img src="${u}" alt="Miniatura ${i+1}">`;
+  imgs.forEach((photo,i)=>{
+    const d=document.createElement('div');d.className='th';
+    d.title=photo.name+' — kliknij, aby ustawić jako pierwsze w automatycznej kolejności';
+    const thumbnail=document.createElement('img');
+    thumbnail.src=photo.url;thumbnail.alt='Miniatura '+(i+1)+': '+photo.name;
+    d.appendChild(thumbnail);
     d.onclick=()=>{imgs.unshift(imgs.splice(i,1)[0]);gallery();render()};
-    const x=document.createElement('b');x.textContent='×';x.setAttribute('role','button');x.setAttribute('aria-label','Usuń zdjęcie');
-    x.onclick=e=>{e.stopPropagation();URL.revokeObjectURL(imgs[i]);imgs.splice(i,1);gallery();render()};
+    const x=document.createElement('b');x.textContent='×';x.setAttribute('role','button');x.setAttribute('aria-label','Usuń zdjęcie: '+photo.name);
+    x.onclick=e=>{
+      e.stopPropagation();
+      const removed=imgs[i];
+      URL.revokeObjectURL(removed.url);
+      imgs.splice(i,1);
+      for(const deviceId in imageAssignments){
+        if(Object.prototype.hasOwnProperty.call(imageAssignments,deviceId)&&String(imageAssignments[deviceId])===String(removed.id)){
+          delete imageAssignments[deviceId];
+        }
+      }
+      gallery();render();
+    };
     d.appendChild(x);t.appendChild(d);
   });
 }
 function add(files){
   const f=[...(files||[])].filter(x=>x.type&&x.type.startsWith('image/'));if(!f.length)return;
-  f.forEach(x=>imgs.push(URL.createObjectURL(x)));gallery();render();
+  f.forEach(x=>{
+    const fallbackName='Dodany obraz '+nextImageId;
+    imgs.push({id:nextImageId++,url:URL.createObjectURL(x),name:x.name||fallbackName});
+  });
+  gallery();render();
 }
 $('file').onchange=e=>{add(e.target.files);e.target.value=''};
-$('clear').onclick=()=>{imgs.forEach(u=>URL.revokeObjectURL(u));imgs.length=0;gallery();render()};
+$('clear').onclick=()=>{
+  imgs.forEach(photo=>URL.revokeObjectURL(photo.url));
+  imgs.length=0;
+  for(const deviceId in imageAssignments){
+    if(Object.prototype.hasOwnProperty.call(imageAssignments,deviceId))delete imageAssignments[deviceId];
+  }
+  gallery();render();
+};
 const dz=$('drop');
 dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
 dz.ondragleave=()=>dz.classList.remove('over');
